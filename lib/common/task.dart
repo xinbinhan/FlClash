@@ -288,13 +288,15 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
   }
   final mitm = mergeMitmModules(realPatchConfig.mitm.hostname, [
     for (final module in data.mitmModules)
-      parseMitmModule(
+      parseSupportedModule(
         module.content,
         values: module.arguments,
         resources: module.resources,
       ),
   ]);
-  rawConfig['mitm'] = realPatchConfig.mitm.coreJson(mitm.mitm);
+  rawConfig['mitm'] = hostModulesOnly
+      ? {'enable': false}
+      : realPatchConfig.mitm.coreJson(mitm.mitm);
   if (rawConfig['profile'] == null) {
     rawConfig['profile'] = {};
   }
@@ -357,6 +359,9 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
     overrides.dns.overrideJson(overrides.dnsOverrideKeys),
   );
   mitm.network.applyToDns(rawDns);
+  if (hostModulesOnly && mitm.network.hosts.isNotEmpty) {
+    rawDns['use-hosts'] = true;
+  }
   rawConfig['dns'] = rawDns;
   final ntpOverride = overrides.ntp.overrideJson(overrides.ntpOverrideKeys);
   if (ntpOverride.isNotEmpty) {

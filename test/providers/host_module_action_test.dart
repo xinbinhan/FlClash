@@ -1,0 +1,139 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/database/database.dart' as db;
+import 'package:fl_clash/models/models.dart';
+import 'package:fl_clash/providers/action.dart';
+import 'package:fl_clash/providers/config.dart';
+import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/providers/mitm.dart';
+import 'package:fl_clash/state.dart';
+import 'package:flutter/widgets.dart' show Locale;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path/path.dart';
+import 'package:riverpod/riverpod.dart';
+
+import '../helpers/app_paths.dart';
+
+/// Real downloads over loopback: the test binding answers every request with a
+/// 400, so its override is lifted while a test runs.
+void main() => group('Host module actions', _hostTests, skip: !hostModulesOnly);
+
+void _hostTests() {
+  late HttpServer server;
+  late Map<String, String> bodies;
+  late Directory home;
+  late db.Database testDatabase;
+  late ProviderContainer container;
+
+  setUpAll(() async {
+    loadAppLocalizations(const Locale('en'));
+    globalState.packageInfo = PackageInfo(
+      appName: 'FlClash',
+      packageName: 'com.follow.clash',
+      version: '1.0.0',
+      buildNumber: '1',
+    );
+    server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    server.listen((request) async {
+      final response = request.response;
+      final body = bodies[request.uri.path];
+      if (body == null) {
+        response.statusCode = HttpStatus.notFound;
+      } else {
+        response.write(body);
+      }
+      await response.close();
+    });
+  });
+
+  tearDownAll(() => server.close(force: true));
+
+  setUp(() async {
+    final bindingOverrides = HttpOverrides.current;
+    HttpOverrides.global = null;
+    addTearDown(() => HttpOverrides.global = bindingOverrides);
+    home = await Directory.systemTemp.createTemp('mitm_modules_action');
+    addTearDown(() => home.delete(recursive: true));
+    await useAppPaths(home);
+    testDatabase = db.Database(NativeDatabase.memory());
+    db.database = testDatabase;
+    container = ProviderContainer();
+    globalState.container = container;
+    container.listen(mitmModulesProvider, (_, _) {});
+    container.listen(patchClashConfigProvider, (_, _) {});
+    container.listen(enabledMitmModulesProvider, (_, _) {});
+    await container.read(mitmModulesProvider.future);
+  });
+
+  tearDown(() async {
+    container.dispose();
+    await testDatabase.close();
+  });
+
+  String urlOf(String path) => 'http://127.0.0.1:${server.port}$path';
+
+  String module(String address) => '[Host]\nnode.example.com = $address\n';
+
+  MitmModulesAction action() =>
+      container.read(mitmModulesActionProvider.notifier);
+
+  Future<List<MitmModule>> stored() async {
+    await pumpEventQueue();
+    return testDatabase.mitmModulesDao.query().get();
+  }
+
+  test('Host module update works with HTTPS decryption disabled', () async {
+    bodies = {'/entry.sgmodule': module('192.0.2.1')};
+    final added = await action().addFromUrl(urlOf('/entry.sgmodule'));
+    await action().recordConsent(added.id, asksConsent: true, agreed: true);
+    bodies['/entry.sgmodule'] = module('192.0.2.2');
+    await action().updateModule((await stored()).single);
+    final active = await container.read(enabledMitmModulesProvider.future);
+    expect(container.read(patchClashConfigProvider).mitm.enable, isFalse);
+    expect(active.single.content.network.hosts['node.example.com'], [
+      '192.0.2.2',
+    ]);
+  });
+
+  test(
+    'failed module download preserves the last usable Host content',
+    () async {
+      bodies = {'/entry.sgmodule': module('192.0.2.1')};
+      final added = await action().addFromUrl(urlOf('/entry.sgmodule'));
+      final previous = await File(
+        join(await appPath.mitmModulesDirPath, added.fileName),
+      ).readAsString();
+      bodies.clear();
+      await expectLater(action().updateModule(added), throwsA(anything));
+      expect(
+        await File(
+          join(await appPath.mitmModulesDirPath, added.fileName),
+        ).readAsString(),
+        previous,
+      );
+    },
+  );
+
+  test('automatic Host update does not require HTTPS decryption', () async {
+    bodies = {'/entry.sgmodule': module('192.0.2.1')};
+    final added = await action().addFromUrl(urlOf('/entry.sgmodule'));
+    action().putModule(added.copyWith(lastUpdateTime: DateTime.utc(2000)));
+    await stored();
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update(
+          (state) => state.copyWith(geoAutoUpdate: true, geoUpdateInterval: 24),
+        );
+    bodies['/entry.sgmodule'] = module('192.0.2.3');
+    await action().autoUpdate();
+    final updated = (await stored()).single;
+    expect(updated.lastUpdateTime.year, isNot(2000));
+    final content = await container.read(
+      mitmModuleContentProvider(updated.id).future,
+    );
+    expect(content!.network.hosts['node.example.com'], ['192.0.2.3']);
+  });
+}

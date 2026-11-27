@@ -1,7 +1,7 @@
 part of '../action.dart';
 
 MitmModuleContent _parseMitmModule((String, Map<String, String>) source) =>
-    parseMitmModule(source.$1, values: source.$2);
+    parseSupportedModule(source.$1, values: source.$2);
 
 @Riverpod(keepAlive: true)
 class MitmModulesAction extends _$MitmModulesAction {
@@ -417,7 +417,8 @@ class MitmModulesAction extends _$MitmModulesAction {
   /// back even with auto update off.
   Future<void> autoUpdate() async {
     final setting = ref.read(patchClashConfigProvider);
-    if (_autoUpdating || !ref.mounted || !(rsFeature && setting.mitm.enable)) {
+    final enabled = hostModulesOnly || (rsFeature && setting.mitm.enable);
+    if (_autoUpdating || !ref.mounted || !enabled) {
       return;
     }
     _autoUpdating = true;

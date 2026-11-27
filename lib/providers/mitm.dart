@@ -300,6 +300,12 @@ typedef _MitmLineCheck = ({
 });
 
 Future<_MitmLineCheck> _checkOf(Ref ref, MitmRules mitm) async {
+  if (hostModulesOnly) {
+    return (
+      issues: const <MitmList, Map<String, String>>{},
+      views: const <MitmList, Map<String, MitmLineView>>{},
+    );
+  }
   final issues = await ref.read(coreHandlerProvider).validateMitm(mitm);
   Map<MitmList, Map<String, T>> byLine<T>(Map<MitmList, Map<int, T>> lists) => {
     for (final MapEntry(key: list, value: lines) in lists.entries)
@@ -319,10 +325,10 @@ Future<_MitmLineCheck> _checkOf(Ref ref, MitmRules mitm) async {
 Future<List<({String name, MitmModuleContent content})>> enabledMitmModules(
   Ref ref,
 ) async {
-  if (!(rsFeature &&
-      ref.watch(
-        patchClashConfigProvider.select((state) => state.mitm.enable),
-      ))) {
+  final decrypt = ref.watch(
+    patchClashConfigProvider.select((state) => state.mitm.enable),
+  );
+  if (!(hostModulesOnly || (rsFeature && decrypt))) {
     return const [];
   }
   final modules = await ref.watch(mitmModulesProvider.future);
@@ -487,7 +493,7 @@ typedef MitmModuleDetails = ({
 });
 
 MitmModuleContent _parseModuleSource(MitmModuleSource source) =>
-    parseMitmModule(
+    parseSupportedModule(
       source.content,
       values: source.arguments,
       resources: source.resources,

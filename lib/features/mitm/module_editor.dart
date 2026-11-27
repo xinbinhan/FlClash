@@ -139,8 +139,9 @@ Future<void> offerMitmModule(WidgetRef ref, MitmModule? module) async {
   }
 }
 
-String _moduleTemplate(String name) =>
-    '#!name=$name\n#!desc=\n\n[URL Rewrite]\n\n[MITM]\nhostname = %APPEND%\n';
+String _moduleTemplate(String name) => hostModulesOnly
+    ? '#!name=$name\n#!desc=\n\n[Host]\n'
+    : '#!name=$name\n#!desc=\n\n[URL Rewrite]\n\n[MITM]\nhostname = %APPEND%\n';
 
 /// Opens [module], or a new one, with [edit] applied as a change to save;
 /// [attachments] join the module once it is saved.

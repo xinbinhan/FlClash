@@ -415,6 +415,23 @@ MitmModuleContent parseMitmModule(
       : parser.parseStash(override, text);
 }
 
+MitmModuleContent parseSupportedModule(
+  String text, {
+  Map<String, String> values = const {},
+  Map<String, String> resources = const {},
+}) {
+  final content = parseMitmModule(text, values: values, resources: resources);
+  if (!hostModulesOnly) return content;
+  return MitmModuleContent(
+    name: content.name,
+    description: content.description,
+    system: content.system,
+    argumentsDescription: content.argumentsDescription,
+    arguments: content.arguments,
+    network: MitmNetwork(hosts: content.network.hosts),
+  );
+}
+
 /// Keys at the top of a Stash override that a Surge module or a Quantumult X
 /// snippet read as YAML never has.
 const _stashKeys = {

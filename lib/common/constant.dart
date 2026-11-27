@@ -36,6 +36,7 @@ const safeModeBuild = bool.fromEnvironment('SAFE_MODE');
 /// The rs line strips each check with `tool/strip_rs_feature.dart` instead of
 /// turning it on, so a check must take a form that tool reads.
 const rsFeature = false;
+const hostModulesOnly = bool.fromEnvironment('HOST_MODULES_ONLY');
 
 const disclaimerVersion = 1;
 

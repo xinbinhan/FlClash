@@ -37,7 +37,7 @@ android {
         minSdk = flutter.minSdkVersion
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        versionName = localProperties.getProperty("forkVersionName") ?: flutter.versionName
     }
 
     signingConfigs {

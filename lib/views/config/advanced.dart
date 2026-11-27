@@ -52,6 +52,7 @@ class AdvancedConfigView extends ConsumerWidget {
       ),
     ];
     final customItems = [
+      if (hostModulesOnly) const MitmModulesItem(),
       ListItem.open(
         title: Text(appLocalizations.proxies),
         leading: const GlyphIcon(AppGlyphs.proxies),

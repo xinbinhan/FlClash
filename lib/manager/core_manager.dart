@@ -72,10 +72,10 @@ class _CoreContainerState extends ConsumerState<CoreManager>
       },
     );
     ref.listenManual(mitmModulesProvider, (prev, next) {
-      if (rsFeature &&
-          prev?.value != null &&
+      if (prev?.value != null &&
           next.hasValue &&
-          ref.read(patchClashConfigProvider).mitm.enable) {
+          (hostModulesOnly ||
+              (rsFeature && ref.read(patchClashConfigProvider).mitm.enable))) {
         ref
             .read(setupActionProvider.notifier)
             .applyProfileDebounce(silence: true);
