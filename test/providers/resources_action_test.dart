@@ -1,6 +1,5 @@
 import 'package:drift/native.dart';
 import 'package:fl_clash/common/app_localizations.dart';
-import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
@@ -87,28 +86,24 @@ void main() {
       });
     },
   );
-  test(
-    'update all includes remote Hosts modules and excludes local files',
-    () async {
-      await testDatabase.mitmModulesDao.putAll([
-        MitmModule(
-          id: 101,
-          name: 'Remote Hosts',
-          url: 'https://example.com/hosts',
-          lastUpdateTime: DateTime(2026),
-        ).toCompanion(),
-        MitmModule(
-          id: 102,
-          name: 'Local Hosts',
-          lastUpdateTime: DateTime(2026),
-        ).toCompanion(),
-      ]);
-      final failures = await container
-          .read(resourcesActionProvider.notifier)
-          .updateAll();
-      expect(failures, isEmpty);
-      expect(updatedModules, [101]);
-    },
-    skip: !modulesAvailable,
-  );
+  test('resource update all does not update modules', () async {
+    await testDatabase.mitmModulesDao.putAll([
+      MitmModule(
+        id: 101,
+        name: 'Remote Hosts',
+        url: 'https://example.com/hosts',
+        lastUpdateTime: DateTime(2026),
+      ).toCompanion(),
+      MitmModule(
+        id: 102,
+        name: 'Local Hosts',
+        lastUpdateTime: DateTime(2026),
+      ).toCompanion(),
+    ]);
+    final failures = await container
+        .read(resourcesActionProvider.notifier)
+        .updateAll();
+    expect(failures, isEmpty);
+    expect(updatedModules, isEmpty);
+  });
 }

@@ -186,4 +186,50 @@ void _hostTests() {
       );
     },
   );
+  test(
+    'one module automatic update does not change another module policy',
+    () async {
+      bodies = {
+        '/one.sgmodule': module('192.0.2.1'),
+        '/two.sgmodule': module('192.0.2.2'),
+      };
+      final first = await action().addFromUrl(urlOf('/one.sgmodule'));
+      final second = await action().addFromUrl(urlOf('/two.sgmodule'));
+      final old = DateTime.utc(2000);
+      action().putModule(
+        first.copyWith(
+          autoUpdate: true,
+          updateIntervalMinutes: 10,
+          recoverOnFailure: false,
+          lastUpdateTime: old,
+        ),
+      );
+      action().putModule(
+        second.copyWith(
+          autoUpdate: false,
+          updateIntervalMinutes: 1,
+          recoverOnFailure: true,
+          lastUpdateTime: old,
+        ),
+      );
+      await stored();
+      container
+          .read(appSettingProvider.notifier)
+          .update((s) => s.copyWith(hostModuleAutoUpdate: false));
+      bodies['/one.sgmodule'] = module('192.0.2.3');
+      bodies['/two.sgmodule'] = module('192.0.2.4');
+      await action().autoUpdate();
+      final modules = await stored();
+      final updated = modules.firstWhere((m) => m.id == first.id);
+      final untouched = modules.firstWhere((m) => m.id == second.id);
+      expect(updated.lastUpdateTime.isAfter(old), true);
+      expect(updated.recoverOnFailure, false);
+      expect(untouched.lastUpdateTime.isAtSameMomentAs(old), true);
+      expect(untouched.recoverOnFailure, true);
+      final content = await container.read(
+        mitmModuleContentProvider(first.id).future,
+      );
+      expect(content!.network.hosts['node.example.com'], ['192.0.2.3']);
+    },
+  );
 }

@@ -17,6 +17,12 @@ class MitmModules extends Table {
 
   IntColumn get order => integer().nullable()();
 
+  BoolColumn get autoUpdate => boolean().nullable()();
+
+  IntColumn get updateIntervalMinutes => integer().nullable()();
+
+  BoolColumn get recoverOnFailure => boolean().nullable()();
+
   TextColumn get arguments => text()
       .map(const StringMapConverter())
       .withDefault(const Constant('{}'))();
@@ -86,6 +92,9 @@ extension RawMitmModuleExt on RawMitmModule {
       url: url,
       enabled: enabled,
       order: order,
+      autoUpdate: autoUpdate,
+      updateIntervalMinutes: updateIntervalMinutes,
+      recoverOnFailure: recoverOnFailure,
       arguments: arguments,
       resources: resources,
       system: this.system,
@@ -106,6 +115,9 @@ extension MitmModulesCompanionExt on MitmModule {
       url: Value(url),
       enabled: Value(enabled),
       order: Value(order ?? this.order),
+      autoUpdate: Value(autoUpdate),
+      updateIntervalMinutes: Value(updateIntervalMinutes),
+      recoverOnFailure: Value(recoverOnFailure),
       arguments: Value(arguments),
       resources: Value(resources),
       system: Value(this.system),

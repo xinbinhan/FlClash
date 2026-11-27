@@ -554,7 +554,7 @@ final class MitmModulesActionProvider
   }
 }
 
-String _$mitmModulesActionHash() => r'c4c1bb71ce1e0288f6bb47c1b67f55ed678ce8d1';
+String _$mitmModulesActionHash() => r'c5d6866e36af65c6617aee80d80ca2df13eb0c34';
 
 abstract class _$MitmModulesAction extends $Notifier<void> {
   void build();
@@ -763,7 +763,7 @@ final class ResourcesActionProvider
   }
 }
 
-String _$resourcesActionHash() => r'0ed013cd88e4b6f91b2a32cc697be29d58b7918a';
+String _$resourcesActionHash() => r'4789f340b60eadbbc3bc124f296bbeaa35121ba6';
 
 abstract class _$ResourcesAction extends $Notifier<void> {
   void build();

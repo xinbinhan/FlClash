@@ -1,8 +1,8 @@
-name: Publish Host Modules 0.9.5-v2
+name: Publish Modules 0.9.5-v3
 
 on:
   push:
-    branches: [feat/host-modules-v2]
+    branches: [feat/module-update-policy-v3]
   workflow_dispatch:
 
 permissions:
@@ -68,7 +68,8 @@ jobs:
           cp pubspec.yaml "$RUNNER_TEMP/pubspec.release.yaml"
           trap 'cp "$RUNNER_TEMP/pubspec.release.yaml" pubspec.yaml' EXIT
           yq -i '.hooks.user_defines.setup.build_assets = false' pubspec.yaml
-          flutter test --dart-define=HOST_MODULES_ONLY=true test/common/host_module_test.dart test/providers/host_module_action_test.dart test/common/host_module_refresh_test.dart test/views/host_modules_v2_test.dart test/views/resources_view_test.dart test/providers/resources_action_test.dart test/core/protocol_contract_test.dart
+          flutter test --dart-define=HOST_MODULES_ONLY=true test/common/host_module_test.dart test/providers/host_module_action_test.dart test/common/host_module_refresh_test.dart test/views/host_modules_v2_test.dart test/views/resources_view_test.dart test/providers/resources_action_test.dart test/core/protocol_contract_test.dart test/database/module_update_policy_test.dart
+          flutter test --dart-define=HOST_MODULES_ONLY=true test/views/mitm_modules_view_test.dart --plain-name "long press opens and saves"
           dart run tool/test.dart -- --reporter expanded
 
       - name: Verify Go core
@@ -116,24 +117,24 @@ jobs:
           with open('android/local.properties', 'a') as stream:
               for name, env in [('keyAlias', 'KEY_ALIAS'), ('storePassword', 'STORE_PASSWORD'), ('keyPassword', 'KEY_PASSWORD')]:
                   stream.write('\n' + name + '=' + escape(os.environ[env]))
-              stream.write('\nforkVersionName=0.9.5-v2\n')
+              stream.write('\nforkVersionName=0.9.5-v3\n')
           PY_SIGN
 
       - name: Build ARM64 release APK
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
         run: |
-          printf '%s\n' '{"APP_ENV":"stable","RELEASE_TAG":"v0.9.5-v2","HOST_MODULES_ONLY":true}' > env.json
+          printf '%s\n' '{"APP_ENV":"stable","RELEASE_TAG":"v0.9.5-v3","HOST_MODULES_ONLY":true}' > env.json
           flutter build apk --release --target-platform android-arm64 \
-            --dart-define-from-file=env.json --build-name 0.9.5 --build-number 2026112702
+            --dart-define-from-file=env.json --build-name 0.9.5 --build-number 2026112703
           mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-release.apk dist/FlClash-0.9.5-v2-android-arm64.apk
+          cp build/app/outputs/flutter-apk/app-release.apk dist/FlClash-0.9.5-v3-android-arm64.apk
           sha256sum dist/*.apk > dist/SHA256SUMS.txt
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
-          name: FlClash-0.9.5-v2-android-arm64
+          name: FlClash-0.9.5-v3-android-arm64
           path: dist/*.apk
           if-no-files-found: error
 
@@ -151,9 +152,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_COMMIT: ${{ github.sha }}
         run: |
-          gh release create v0.9.5-v2 \
+          gh release create v0.9.5-v3 \
             --target "$RELEASE_COMMIT" \
-            --title "FlClash 0.9.5-v2" \
+            --title "FlClash 0.9.5-v3" \
             --notes-file FORK_RELEASE_NOTES.md \
             --latest \
-            dist/FlClash-0.9.5-v2-android-arm64.apk dist/SHA256SUMS.txt
+            dist/FlClash-0.9.5-v3-android-arm64.apk dist/SHA256SUMS.txt

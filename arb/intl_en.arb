@@ -1422,10 +1422,10 @@
     }
   },
   "httpConditionTip": "Conditions on one field match any of them, on different fields all.",
-  "hostModuleAutoUpdate": "Automatically update Hosts modules",
+  "hostModuleAutoUpdate": "Automatically update modules",
   "hostModuleUpdateInterval": "Module update interval (minutes)",
   "hostModuleIntervalInvalid": "Enter a whole number from 1 to 10080",
-  "hostModuleRecovery": "Refresh Hosts modules on proxy failure",
+  "hostModuleRecovery": "Refresh modules on proxy failure",
   "hostModuleRecoveryTip": "After consecutive route failures with direct connectivity, retry enabled modules every minute until recovery. Background suspension may delay checks.",
   "hostModuleEntries": "Hosts: {count} entries",
   "@hostModuleEntries": {
@@ -1434,5 +1434,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "moduleUpdatePolicy": "Update policy"
 }

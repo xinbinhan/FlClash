@@ -1236,10 +1236,11 @@
   "httpConditionShows": "Останется запросов: {count}",
   "httpConditionValuesIn": "{field} в списке",
   "httpConditionTip": "Условия по одному полю объединяются через «или», по разным полям — через «и».",
-  "hostModuleAutoUpdate": "Автообновление модулей Hosts",
+  "hostModuleAutoUpdate": "Автообновление модулей",
   "hostModuleUpdateInterval": "Интервал обновления модулей (минуты)",
   "hostModuleIntervalInvalid": "Введите целое число от 1 до 10080",
-  "hostModuleRecovery": "Обновлять Hosts при сбое прокси",
+  "hostModuleRecovery": "Обновлять модули при сбое прокси",
   "hostModuleRecoveryTip": "При повторных сбоях маршрута и доступном прямом соединении обновлять включённые модули каждую минуту до восстановления. В фоне проверки могут задерживаться.",
-  "hostModuleEntries": "Hosts: {count} записей"
+  "hostModuleEntries": "Hosts: {count} записей",
+  "moduleUpdatePolicy": "Политика обновления"
 }

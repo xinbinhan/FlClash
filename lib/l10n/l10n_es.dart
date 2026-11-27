@@ -4337,7 +4337,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.';
 
   @override
-  String get hostModuleAutoUpdate => 'Actualizar módulos Hosts automáticamente';
+  String get hostModuleAutoUpdate => 'Actualizar módulos automáticamente';
 
   @override
   String get hostModuleUpdateInterval => 'Intervalo de módulos (minutos)';
@@ -4346,7 +4346,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hostModuleIntervalInvalid => 'Introduce un entero de 1 a 10080';
 
   @override
-  String get hostModuleRecovery => 'Actualizar Hosts si falla el proxy';
+  String get hostModuleRecovery => 'Actualizar módulos si falla el proxy';
 
   @override
   String get hostModuleRecoveryTip =>
@@ -4356,4 +4356,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String hostModuleEntries(int count) {
     return 'Hosts: $count entradas';
   }
+
+  @override
+  String get moduleUpdatePolicy => 'Política de actualización';
 }

@@ -7533,7 +7533,7 @@ abstract class AppLocalizations {
   /// No description provided for @hostModuleAutoUpdate.
   ///
   /// In en, this message translates to:
-  /// **'Automatically update Hosts modules'**
+  /// **'Automatically update modules'**
   String get hostModuleAutoUpdate;
 
   /// No description provided for @hostModuleUpdateInterval.
@@ -7551,7 +7551,7 @@ abstract class AppLocalizations {
   /// No description provided for @hostModuleRecovery.
   ///
   /// In en, this message translates to:
-  /// **'Refresh Hosts modules on proxy failure'**
+  /// **'Refresh modules on proxy failure'**
   String get hostModuleRecovery;
 
   /// No description provided for @hostModuleRecoveryTip.
@@ -7565,6 +7565,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hosts: {count} entries'**
   String hostModuleEntries(int count);
+
+  /// No description provided for @moduleUpdatePolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Update policy'**
+  String get moduleUpdatePolicy;
 }
 
 class _AppLocalizationsDelegate

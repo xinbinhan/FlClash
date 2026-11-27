@@ -38,14 +38,6 @@ const safeModeBuild = bool.fromEnvironment('SAFE_MODE');
 const rsFeature = false;
 const hostModulesOnly = bool.fromEnvironment('HOST_MODULES_ONLY');
 
-bool get modulesAvailable {
-  var available = hostModulesOnly;
-  if (rsFeature) {
-    available = true;
-  }
-  return available;
-}
-
 const disclaimerVersion = 1;
 
 String _randomPipeId() {

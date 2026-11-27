@@ -4163,7 +4163,7 @@ class AppLocalizationsKo extends AppLocalizations {
       '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
 
   @override
-  String get hostModuleAutoUpdate => 'Hosts 모듈 자동 업데이트';
+  String get hostModuleAutoUpdate => '모듈 자동 업데이트';
 
   @override
   String get hostModuleUpdateInterval => '모듈 업데이트 간격(분)';
@@ -4172,7 +4172,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hostModuleIntervalInvalid => '1~10080 사이의 정수를 입력하세요';
 
   @override
-  String get hostModuleRecovery => '프록시 장애 시 Hosts 새로 고침';
+  String get hostModuleRecovery => '프록시 장애 시 모듈 새로 고침';
 
   @override
   String get hostModuleRecoveryTip =>
@@ -4182,4 +4182,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String hostModuleEntries(int count) {
     return 'Hosts: $count개 항목';
   }
+
+  @override
+  String get moduleUpdatePolicy => '업데이트 정책';
 }

@@ -241,13 +241,12 @@ class MitmModulesView extends ConsumerWidget {
       ],
       body: NullStatusSwitcher(
         isLoading: state.isLoading && !state.hasValue,
-        isEmpty: !hostModulesOnly && modules.isEmpty,
+        isEmpty: modules.isEmpty,
         nullStatus: NullStatus(
           illustration: NullStatusIllustration.scripts,
           label: appLocalizations.nullTip(appLocalizations.mitmModule),
         ),
         child: PrismReorderableListView(
-          header: hostModulesOnly ? const HostModuleUpdateSettings() : null,
           padding: context.listInsets
               .page(top: 16, bottom: 16)
               .copyWith(
@@ -277,47 +276,143 @@ class MitmModulesView extends ConsumerWidget {
   }
 }
 
-class HostModuleUpdateSettings extends ConsumerWidget {
-  const HostModuleUpdateSettings({super.key});
+typedef ModuleUpdatePolicyValues = ({
+  bool autoUpdate,
+  int minutes,
+  bool recovery,
+});
+
+Future<void> _editUpdatePolicy(
+  BuildContext context,
+  WidgetRef ref,
+  MitmModule module,
+) async {
+  final defaults = ref.read(appSettingProvider);
+  final config = ref.read(patchClashConfigProvider);
+  final value = await showFormSheet<ModuleUpdatePolicyValues>(
+    context: context,
+    builder: (_) => ModuleUpdatePolicyForm(
+      autoUpdate:
+          module.autoUpdate ??
+          (hostModulesOnly
+              ? defaults.hostModuleAutoUpdate
+              : config.geoAutoUpdate),
+      minutes:
+          (module.updateIntervalMinutes ??
+                  (hostModulesOnly
+                      ? defaults.hostModuleUpdateMinutes
+                      : config.geoUpdateInterval * 60))
+              .clamp(1, 10080),
+      recovery: module.recoverOnFailure ?? defaults.hostModuleRecovery,
+    ),
+  );
+  if (value == null || !context.mounted) return;
+  final current = ref
+      .read(mitmModulesProvider)
+      .value
+      ?.firstWhereOrNull((m) => m.id == module.id);
+  if (current == null) return;
+  ref
+      .read(mitmModulesActionProvider.notifier)
+      .putModule(
+        current.copyWith(
+          autoUpdate: value.autoUpdate,
+          updateIntervalMinutes: value.minutes,
+          recoverOnFailure: value.recovery,
+        ),
+      );
+}
+
+class ModuleUpdatePolicyForm extends StatefulWidget {
+  const ModuleUpdatePolicyForm({
+    super.key,
+    required this.autoUpdate,
+    required this.minutes,
+    required this.recovery,
+  });
+
+  final bool autoUpdate;
+  final int minutes;
+  final bool recovery;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => generateSection(
-    items: [
-      ConfigToggleItem(
-        selector: appSettingProvider.select((s) => s.hostModuleAutoUpdate),
-        title: (l) => l.hostModuleAutoUpdate,
-        onChanged: (ref, value) => ref
-            .read(appSettingProvider.notifier)
-            .update((s) => s.copyWith(hostModuleAutoUpdate: value)),
-      ),
-      ConfigTextItem(
-        selector: appSettingProvider.select(
-          (s) => s.hostModuleUpdateMinutes.toString(),
-        ),
-        title: (l) => l.hostModuleUpdateInterval,
-        keyboardType: TextInputType.number,
-        validator: (value, l) {
-          final minutes = int.tryParse(value ?? '');
-          return minutes == null || minutes < 1 || minutes > 10080
-              ? l.hostModuleIntervalInvalid
-              : null;
-        },
-        onChanged: (ref, value) => ref
-            .read(appSettingProvider.notifier)
-            .update(
-              (s) => s.copyWith(hostModuleUpdateMinutes: int.parse(value)),
+  State<ModuleUpdatePolicyForm> createState() => _ModuleUpdatePolicyFormState();
+}
+
+class _ModuleUpdatePolicyFormState extends State<ModuleUpdatePolicyForm> {
+  late bool _autoUpdate = widget.autoUpdate;
+  late bool _recovery = widget.recovery;
+  late final _minutes = TextEditingController(text: widget.minutes.toString());
+  bool _attempted = false;
+
+  @override
+  void dispose() {
+    _minutes.dispose();
+    super.dispose();
+  }
+
+  bool get _invalid =>
+      _autoUpdate &&
+      ((int.tryParse(_minutes.text) ?? 0) < 1 ||
+          (int.tryParse(_minutes.text) ?? 0) > 10080);
+
+  void _save() {
+    if (_invalid) {
+      setState(() => _attempted = true);
+      return;
+    }
+    Navigator.of(context).pop<ModuleUpdatePolicyValues>((
+      autoUpdate: _autoUpdate,
+      minutes: (int.tryParse(_minutes.text) ?? widget.minutes).clamp(1, 10080),
+      recovery: _recovery,
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.appLocalizations;
+    return FormPage(
+      title: l.moduleUpdatePolicy,
+      onSave: _save,
+      error: _attempted && _invalid ? l.hostModuleIntervalInvalid : null,
+      children: [
+        generateSection(
+          footer: l.hostModuleRecoveryTip,
+          items: [
+            FormRow(
+              title: l.hostModuleAutoUpdate,
+              onPressed: () => setState(() => _autoUpdate = !_autoUpdate),
+              trailing: Switch(
+                value: _autoUpdate,
+                onChanged: (v) => setState(() => _autoUpdate = v),
+              ),
             ),
-      ),
-      ConfigToggleItem(
-        selector: appSettingProvider.select((s) => s.hostModuleRecovery),
-        title: (l) => l.hostModuleRecovery,
-        subtitle: (l) => l.hostModuleRecoveryTip,
-        onChanged: (ref, value) => ref
-            .read(appSettingProvider.notifier)
-            .update((s) => s.copyWith(hostModuleRecovery: value)),
-      ),
-    ],
-  );
+            if (_autoUpdate)
+              FormRow(
+                title: l.hostModuleUpdateInterval,
+                invalid: _attempted && _invalid,
+                trailing: FormRowTextField(
+                  controller: _minutes,
+                  keyboardType: TextInputType.number,
+                  autocorrect: false,
+                  onChanged: (_) {
+                    if (_attempted) setState(() {});
+                  },
+                ),
+              ),
+            FormRow(
+              title: l.hostModuleRecovery,
+              onPressed: () => setState(() => _recovery = !_recovery),
+              trailing: Switch(
+                value: _recovery,
+                onChanged: (v) => setState(() => _recovery = v),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 class _MitmModuleRow extends ConsumerWidget {
@@ -370,6 +465,12 @@ class _MitmModuleRow extends ConsumerWidget {
                     label: appLocalizations.edit,
                     onPressed: () =>
                         openMitmModuleEditor(context, ref, module: module),
+                  ),
+                if (module.isRemote)
+                  PopupMenuItem(
+                    glyph: AppGlyphs.clock,
+                    label: appLocalizations.moduleUpdatePolicy,
+                    onPressed: () => _editUpdatePolicy(context, ref, module),
                   ),
                 PopupMenuItem(
                   danger: true,

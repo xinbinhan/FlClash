@@ -4287,7 +4287,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Условия по одному полю объединяются через «или», по разным полям — через «и».';
 
   @override
-  String get hostModuleAutoUpdate => 'Автообновление модулей Hosts';
+  String get hostModuleAutoUpdate => 'Автообновление модулей';
 
   @override
   String get hostModuleUpdateInterval => 'Интервал обновления модулей (минуты)';
@@ -4296,7 +4296,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get hostModuleIntervalInvalid => 'Введите целое число от 1 до 10080';
 
   @override
-  String get hostModuleRecovery => 'Обновлять Hosts при сбое прокси';
+  String get hostModuleRecovery => 'Обновлять модули при сбое прокси';
 
   @override
   String get hostModuleRecoveryTip =>
@@ -4306,4 +4306,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String hostModuleEntries(int count) {
     return 'Hosts: $count записей';
   }
+
+  @override
+  String get moduleUpdatePolicy => 'Политика обновления';
 }

@@ -36,11 +36,14 @@ class MitmModulesAction extends _$MitmModulesAction {
 
   bool get _canRecover =>
       ref.mounted &&
-      ref.read(appSettingProvider).hostModuleRecovery &&
       ref.read(isStartProvider) &&
       !ref.read(suspendProvider) &&
       !ref.read(safeModeProvider) &&
       ref.read(coreStatusProvider) == CoreStatus.connected;
+
+  bool _recovers(MitmModule module) =>
+      module.recoverOnFailure ??
+      ref.read(appSettingProvider).hostModuleRecovery;
 
   Future<bool> _directNetworkReachable() async {
     for (final url in const [
@@ -69,7 +72,7 @@ class MitmModulesAction extends _$MitmModulesAction {
         active: () =>
             _canRecover &&
             (ref.read(mitmModulesProvider).value ?? <MitmModule>[]).any(
-              (m) => m.enabled && m.isRemote,
+              (m) => m.enabled && m.isRemote && _recovers(m),
             ),
         proxyReachable: () => request.checkHostModuleRoute(
           ref.read(patchClashConfigProvider).testUrl,
@@ -520,17 +523,26 @@ class MitmModulesAction extends _$MitmModulesAction {
     _autoUpdating = true;
     try {
       final appSetting = ref.read(appSettingProvider);
-      final interval = hostModulesOnly
-          ? Duration(
-              minutes: appSetting.hostModuleUpdateMinutes.clamp(1, 10080),
-            )
-          : Duration(hours: setting.geoUpdateInterval);
-      final autoUpdate = hostModulesOnly
-          ? appSetting.hostModuleAutoUpdate
-          : setting.geoAutoUpdate;
       final resourcesDir = await appPath.mitmResourcesDirPath;
       for (final module in await database.mitmModulesDao.query().get()) {
-        if (recover && (!_canRecover || !module.enabled || !module.isRemote)) {
+        final interval = Duration(
+          minutes:
+              (module.updateIntervalMinutes ??
+                      (hostModulesOnly
+                          ? appSetting.hostModuleUpdateMinutes
+                          : setting.geoUpdateInterval * 60))
+                  .clamp(1, 10080),
+        );
+        final autoUpdate =
+            module.autoUpdate ??
+            (hostModulesOnly
+                ? appSetting.hostModuleAutoUpdate
+                : setting.geoAutoUpdate);
+        if (recover &&
+            (!_canRecover ||
+                !module.enabled ||
+                !module.isRemote ||
+                !_recovers(module))) {
           continue;
         }
         if (ref.read(updatingKeysProvider).contains(module.updatingKey)) {

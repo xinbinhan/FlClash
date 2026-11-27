@@ -4038,7 +4038,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get httpConditionTip => '同一字段的条件满足其一即可，不同字段的都要满足。';
 
   @override
-  String get hostModuleAutoUpdate => 'Hosts 模块自动更新';
+  String get hostModuleAutoUpdate => '模块自动更新';
 
   @override
   String get hostModuleUpdateInterval => '模块更新间隔（分钟）';
@@ -4047,7 +4047,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostModuleIntervalInvalid => '请输入 1 至 10080 之间的整数';
 
   @override
-  String get hostModuleRecovery => '代理故障时更新 Hosts 模块';
+  String get hostModuleRecovery => '代理故障时更新模块';
 
   @override
   String get hostModuleRecoveryTip =>
@@ -4057,4 +4057,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String hostModuleEntries(int count) {
     return 'Hosts：$count 条';
   }
+
+  @override
+  String get moduleUpdatePolicy => '更新策略';
 }

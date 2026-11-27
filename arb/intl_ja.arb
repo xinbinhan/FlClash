@@ -1236,10 +1236,11 @@
   "httpConditionShows": "{count} 件のリクエストに絞り込みます",
   "httpConditionValuesIn": "現在のリクエストの{field}",
   "httpConditionTip": "同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。",
-  "hostModuleAutoUpdate": "Hosts モジュールの自動更新",
+  "hostModuleAutoUpdate": "モジュールの自動更新",
   "hostModuleUpdateInterval": "モジュール更新間隔（分）",
   "hostModuleIntervalInvalid": "1～10080 の整数を入力してください",
-  "hostModuleRecovery": "プロキシ障害時に Hosts を更新",
+  "hostModuleRecovery": "プロキシ障害時にモジュールを更新",
   "hostModuleRecoveryTip": "直接接続でき、経路の確認が連続で失敗した場合、有効なモジュールを復旧まで毎分更新します。バックグラウンドでは遅れる場合があります。",
-  "hostModuleEntries": "Hosts：{count} 件"
+  "hostModuleEntries": "Hosts：{count} 件",
+  "moduleUpdatePolicy": "更新ポリシー"
 }

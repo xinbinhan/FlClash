@@ -166,6 +166,29 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('long press opens and saves only that module update policy', (
+    tester,
+  ) async {
+    await pump(tester, const MitmModulesView());
+    expect(find.text('Automatically update modules'), findsNothing);
+    await tester.longPress(find.text('Sample'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Update policy'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), '10');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final modules = await stored();
+    expect(
+      modules.firstWhere((m) => m.id == _remote.id).updateIntervalMinutes,
+      10,
+    );
+    expect(
+      modules.firstWhere((m) => m.id == _local.id).updateIntervalMinutes,
+      isNull,
+    );
+  });
+
   testWidgets('the list shows each module and turns one off', (tester) async {
     await pump(tester, const MitmModulesView());
 

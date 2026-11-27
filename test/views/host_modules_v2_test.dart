@@ -1,6 +1,5 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/mitm_module.dart';
-import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/config/mitm_modules.dart';
@@ -9,40 +8,55 @@ import 'package:fl_clash/views/proxies/providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:prism_ui/switch.dart';
+import 'package:fl_clash/widgets/widgets.dart';
 
 import '../helpers/test_app.dart';
 
 void main() {
   testWidgets(
-    'module update settings persist switches and validate minute input',
+    'module policy form validates minutes and returns independent values',
     (tester) async {
+      ModuleUpdatePolicyValues? saved;
       final container = ProviderContainer();
       addTearDown(container.dispose);
       globalState.container = container;
-      container.listen(appSettingProvider, (_, _) {});
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
-          child: const TestApp(child: HostModuleUpdateSettings()),
+          child: TestApp(
+            child: Builder(
+              builder: (context) => GestureDetector(
+                onTap: () async {
+                  saved = await showFormSheet<ModuleUpdatePolicyValues>(
+                    context: context,
+                    builder: (_) => const ModuleUpdatePolicyForm(
+                      autoUpdate: true,
+                      minutes: 1440,
+                      recovery: true,
+                    ),
+                  );
+                },
+                child: const Text('Open policy'),
+              ),
+            ),
+          ),
         ),
       );
+      await tester.tap(find.text('Open policy'));
       await tester.pumpAndSettle();
-      expect(find.text('Automatically update Hosts modules'), findsOneWidget);
-      expect(find.text('Module update interval (minutes)'), findsOneWidget);
-      await tester.tap(find.byType(Switch).first);
-      await tester.pumpAndSettle();
-      expect(container.read(appSettingProvider).hostModuleAutoUpdate, false);
-      await tester.tap(find.text('Module update interval (minutes)'));
-      await tester.pumpAndSettle();
+      expect(find.text('Automatically update modules'), findsOneWidget);
+      expect(find.textContaining('Hosts modules'), findsNothing);
       await tester.enterText(find.byType(EditableText), '0');
+      await tester.tap(find.byTooltip('Save'));
       await tester.pumpAndSettle();
       expect(find.text('Enter a whole number from 1 to 10080'), findsOneWidget);
+      expect(saved, isNull);
       await tester.enterText(find.byType(EditableText), '10');
+      await tester.tap(find.byType(Switch).last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Submit'));
+      await tester.tap(find.byTooltip('Save'));
       await tester.pumpAndSettle();
-      expect(container.read(appSettingProvider).hostModuleUpdateMinutes, 10);
+      expect(saved, (autoUpdate: true, minutes: 10, recovery: false));
     },
   );
 

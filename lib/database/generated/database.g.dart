@@ -4772,6 +4772,44 @@ class $MitmModulesTable extends MitmModules
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _autoUpdateMeta = const VerificationMeta(
+    'autoUpdate',
+  );
+  @override
+  late final GeneratedColumn<bool> autoUpdate = GeneratedColumn<bool>(
+    'auto_update',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("auto_update" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _updateIntervalMinutesMeta =
+      const VerificationMeta('updateIntervalMinutes');
+  @override
+  late final GeneratedColumn<int> updateIntervalMinutes = GeneratedColumn<int>(
+    'update_interval_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _recoverOnFailureMeta = const VerificationMeta(
+    'recoverOnFailure',
+  );
+  @override
+  late final GeneratedColumn<bool> recoverOnFailure = GeneratedColumn<bool>(
+    'recover_on_failure',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("recover_on_failure" IN (0, 1))',
+    ),
+  );
   @override
   late final GeneratedColumnWithTypeConverter<Map<String, String>, String>
   arguments = GeneratedColumn<String>(
@@ -4862,6 +4900,9 @@ class $MitmModulesTable extends MitmModules
     url,
     enabled,
     order,
+    autoUpdate,
+    updateIntervalMinutes,
+    recoverOnFailure,
     arguments,
     resources,
     system,
@@ -4918,6 +4959,30 @@ class $MitmModulesTable extends MitmModules
       context.handle(
         _orderMeta,
         order.isAcceptableOrUnknown(data['order']!, _orderMeta),
+      );
+    }
+    if (data.containsKey('auto_update')) {
+      context.handle(
+        _autoUpdateMeta,
+        autoUpdate.isAcceptableOrUnknown(data['auto_update']!, _autoUpdateMeta),
+      );
+    }
+    if (data.containsKey('update_interval_minutes')) {
+      context.handle(
+        _updateIntervalMinutesMeta,
+        updateIntervalMinutes.isAcceptableOrUnknown(
+          data['update_interval_minutes']!,
+          _updateIntervalMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('recover_on_failure')) {
+      context.handle(
+        _recoverOnFailureMeta,
+        recoverOnFailure.isAcceptableOrUnknown(
+          data['recover_on_failure']!,
+          _recoverOnFailureMeta,
+        ),
       );
     }
     if (data.containsKey('system')) {
@@ -4991,6 +5056,18 @@ class $MitmModulesTable extends MitmModules
         DriftSqlType.int,
         data['${effectivePrefix}order'],
       ),
+      autoUpdate: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}auto_update'],
+      ),
+      updateIntervalMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}update_interval_minutes'],
+      ),
+      recoverOnFailure: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}recover_on_failure'],
+      ),
       arguments: $MitmModulesTable.$converterarguments.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -5044,6 +5121,9 @@ class RawMitmModule extends DataClass implements Insertable<RawMitmModule> {
   final String? url;
   final bool enabled;
   final int? order;
+  final bool? autoUpdate;
+  final int? updateIntervalMinutes;
+  final bool? recoverOnFailure;
   final Map<String, String> arguments;
   final Map<String, String> resources;
   final String? system;
@@ -5058,6 +5138,9 @@ class RawMitmModule extends DataClass implements Insertable<RawMitmModule> {
     this.url,
     required this.enabled,
     this.order,
+    this.autoUpdate,
+    this.updateIntervalMinutes,
+    this.recoverOnFailure,
     required this.arguments,
     required this.resources,
     this.system,
@@ -5078,6 +5161,15 @@ class RawMitmModule extends DataClass implements Insertable<RawMitmModule> {
     map['enabled'] = Variable<bool>(enabled);
     if (!nullToAbsent || order != null) {
       map['order'] = Variable<int>(order);
+    }
+    if (!nullToAbsent || autoUpdate != null) {
+      map['auto_update'] = Variable<bool>(autoUpdate);
+    }
+    if (!nullToAbsent || updateIntervalMinutes != null) {
+      map['update_interval_minutes'] = Variable<int>(updateIntervalMinutes);
+    }
+    if (!nullToAbsent || recoverOnFailure != null) {
+      map['recover_on_failure'] = Variable<bool>(recoverOnFailure);
     }
     {
       map['arguments'] = Variable<String>(
@@ -5111,6 +5203,15 @@ class RawMitmModule extends DataClass implements Insertable<RawMitmModule> {
       order: order == null && nullToAbsent
           ? const Value.absent()
           : Value(order),
+      autoUpdate: autoUpdate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(autoUpdate),
+      updateIntervalMinutes: updateIntervalMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updateIntervalMinutes),
+      recoverOnFailure: recoverOnFailure == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recoverOnFailure),
       arguments: Value(arguments),
       resources: Value(resources),
       system: system == null && nullToAbsent
@@ -5137,6 +5238,11 @@ class RawMitmModule extends DataClass implements Insertable<RawMitmModule> {
       url: serializer.fromJson<String?>(json['url']),
       enabled: serializer.fromJson<bool>(json['enabled']),
       order: serializer.fromJson<int?>(json['order']),
+      autoUpdate: serializer.fromJson<bool?>(json['autoUpdate']),
+      updateIntervalMinutes: serializer.fromJson<int?>(
+        json['updateIntervalMinutes'],
+      ),
+      recoverOnFailure: serializer.fromJson<bool?>(json['recoverOnFailure']),
       arguments: serializer.fromJson<Map<String, String>>(json['arguments']),
       resources: serializer.fromJson<Map<String, String>>(json['resources']),
       system: serializer.fromJson<String?>(json['system']),
@@ -5156,6 +5262,9 @@ class RawMitmModule extends DataClass implements Insertable<RawMitmModule> {
       'url': serializer.toJson<String?>(url),
       'enabled': serializer.toJson<bool>(enabled),
       'order': serializer.toJson<int?>(order),
+      'autoUpdate': serializer.toJson<bool?>(autoUpdate),
+      'updateIntervalMinutes': serializer.toJson<int?>(updateIntervalMinutes),
+      'recoverOnFailure': serializer.toJson<bool?>(recoverOnFailure),
       'arguments': serializer.toJson<Map<String, String>>(arguments),
       'resources': serializer.toJson<Map<String, String>>(resources),
       'system': serializer.toJson<String?>(system),
@@ -5173,6 +5282,9 @@ class RawMitmModule extends DataClass implements Insertable<RawMitmModule> {
     Value<String?> url = const Value.absent(),
     bool? enabled,
     Value<int?> order = const Value.absent(),
+    Value<bool?> autoUpdate = const Value.absent(),
+    Value<int?> updateIntervalMinutes = const Value.absent(),
+    Value<bool?> recoverOnFailure = const Value.absent(),
     Map<String, String>? arguments,
     Map<String, String>? resources,
     Value<String?> system = const Value.absent(),
@@ -5187,6 +5299,13 @@ class RawMitmModule extends DataClass implements Insertable<RawMitmModule> {
     url: url.present ? url.value : this.url,
     enabled: enabled ?? this.enabled,
     order: order.present ? order.value : this.order,
+    autoUpdate: autoUpdate.present ? autoUpdate.value : this.autoUpdate,
+    updateIntervalMinutes: updateIntervalMinutes.present
+        ? updateIntervalMinutes.value
+        : this.updateIntervalMinutes,
+    recoverOnFailure: recoverOnFailure.present
+        ? recoverOnFailure.value
+        : this.recoverOnFailure,
     arguments: arguments ?? this.arguments,
     resources: resources ?? this.resources,
     system: system.present ? system.value : this.system,
@@ -5205,6 +5324,15 @@ class RawMitmModule extends DataClass implements Insertable<RawMitmModule> {
       url: data.url.present ? data.url.value : this.url,
       enabled: data.enabled.present ? data.enabled.value : this.enabled,
       order: data.order.present ? data.order.value : this.order,
+      autoUpdate: data.autoUpdate.present
+          ? data.autoUpdate.value
+          : this.autoUpdate,
+      updateIntervalMinutes: data.updateIntervalMinutes.present
+          ? data.updateIntervalMinutes.value
+          : this.updateIntervalMinutes,
+      recoverOnFailure: data.recoverOnFailure.present
+          ? data.recoverOnFailure.value
+          : this.recoverOnFailure,
       arguments: data.arguments.present ? data.arguments.value : this.arguments,
       resources: data.resources.present ? data.resources.value : this.resources,
       system: data.system.present ? data.system.value : this.system,
@@ -5228,6 +5356,9 @@ class RawMitmModule extends DataClass implements Insertable<RawMitmModule> {
           ..write('url: $url, ')
           ..write('enabled: $enabled, ')
           ..write('order: $order, ')
+          ..write('autoUpdate: $autoUpdate, ')
+          ..write('updateIntervalMinutes: $updateIntervalMinutes, ')
+          ..write('recoverOnFailure: $recoverOnFailure, ')
           ..write('arguments: $arguments, ')
           ..write('resources: $resources, ')
           ..write('system: $system, ')
@@ -5247,6 +5378,9 @@ class RawMitmModule extends DataClass implements Insertable<RawMitmModule> {
     url,
     enabled,
     order,
+    autoUpdate,
+    updateIntervalMinutes,
+    recoverOnFailure,
     arguments,
     resources,
     system,
@@ -5265,6 +5399,9 @@ class RawMitmModule extends DataClass implements Insertable<RawMitmModule> {
           other.url == this.url &&
           other.enabled == this.enabled &&
           other.order == this.order &&
+          other.autoUpdate == this.autoUpdate &&
+          other.updateIntervalMinutes == this.updateIntervalMinutes &&
+          other.recoverOnFailure == this.recoverOnFailure &&
           other.arguments == this.arguments &&
           other.resources == this.resources &&
           other.system == this.system &&
@@ -5281,6 +5418,9 @@ class MitmModulesCompanion extends UpdateCompanion<RawMitmModule> {
   final Value<String?> url;
   final Value<bool> enabled;
   final Value<int?> order;
+  final Value<bool?> autoUpdate;
+  final Value<int?> updateIntervalMinutes;
+  final Value<bool?> recoverOnFailure;
   final Value<Map<String, String>> arguments;
   final Value<Map<String, String>> resources;
   final Value<String?> system;
@@ -5295,6 +5435,9 @@ class MitmModulesCompanion extends UpdateCompanion<RawMitmModule> {
     this.url = const Value.absent(),
     this.enabled = const Value.absent(),
     this.order = const Value.absent(),
+    this.autoUpdate = const Value.absent(),
+    this.updateIntervalMinutes = const Value.absent(),
+    this.recoverOnFailure = const Value.absent(),
     this.arguments = const Value.absent(),
     this.resources = const Value.absent(),
     this.system = const Value.absent(),
@@ -5310,6 +5453,9 @@ class MitmModulesCompanion extends UpdateCompanion<RawMitmModule> {
     this.url = const Value.absent(),
     this.enabled = const Value.absent(),
     this.order = const Value.absent(),
+    this.autoUpdate = const Value.absent(),
+    this.updateIntervalMinutes = const Value.absent(),
+    this.recoverOnFailure = const Value.absent(),
     this.arguments = const Value.absent(),
     this.resources = const Value.absent(),
     this.system = const Value.absent(),
@@ -5326,6 +5472,9 @@ class MitmModulesCompanion extends UpdateCompanion<RawMitmModule> {
     Expression<String>? url,
     Expression<bool>? enabled,
     Expression<int>? order,
+    Expression<bool>? autoUpdate,
+    Expression<int>? updateIntervalMinutes,
+    Expression<bool>? recoverOnFailure,
     Expression<String>? arguments,
     Expression<String>? resources,
     Expression<String>? system,
@@ -5341,6 +5490,10 @@ class MitmModulesCompanion extends UpdateCompanion<RawMitmModule> {
       if (url != null) 'url': url,
       if (enabled != null) 'enabled': enabled,
       if (order != null) 'order': order,
+      if (autoUpdate != null) 'auto_update': autoUpdate,
+      if (updateIntervalMinutes != null)
+        'update_interval_minutes': updateIntervalMinutes,
+      if (recoverOnFailure != null) 'recover_on_failure': recoverOnFailure,
       if (arguments != null) 'arguments': arguments,
       if (resources != null) 'resources': resources,
       if (system != null) 'system': system,
@@ -5358,6 +5511,9 @@ class MitmModulesCompanion extends UpdateCompanion<RawMitmModule> {
     Value<String?>? url,
     Value<bool>? enabled,
     Value<int?>? order,
+    Value<bool?>? autoUpdate,
+    Value<int?>? updateIntervalMinutes,
+    Value<bool?>? recoverOnFailure,
     Value<Map<String, String>>? arguments,
     Value<Map<String, String>>? resources,
     Value<String?>? system,
@@ -5373,6 +5529,10 @@ class MitmModulesCompanion extends UpdateCompanion<RawMitmModule> {
       url: url ?? this.url,
       enabled: enabled ?? this.enabled,
       order: order ?? this.order,
+      autoUpdate: autoUpdate ?? this.autoUpdate,
+      updateIntervalMinutes:
+          updateIntervalMinutes ?? this.updateIntervalMinutes,
+      recoverOnFailure: recoverOnFailure ?? this.recoverOnFailure,
       arguments: arguments ?? this.arguments,
       resources: resources ?? this.resources,
       system: system ?? this.system,
@@ -5403,6 +5563,17 @@ class MitmModulesCompanion extends UpdateCompanion<RawMitmModule> {
     }
     if (order.present) {
       map['order'] = Variable<int>(order.value);
+    }
+    if (autoUpdate.present) {
+      map['auto_update'] = Variable<bool>(autoUpdate.value);
+    }
+    if (updateIntervalMinutes.present) {
+      map['update_interval_minutes'] = Variable<int>(
+        updateIntervalMinutes.value,
+      );
+    }
+    if (recoverOnFailure.present) {
+      map['recover_on_failure'] = Variable<bool>(recoverOnFailure.value);
     }
     if (arguments.present) {
       map['arguments'] = Variable<String>(
@@ -5441,6 +5612,9 @@ class MitmModulesCompanion extends UpdateCompanion<RawMitmModule> {
           ..write('url: $url, ')
           ..write('enabled: $enabled, ')
           ..write('order: $order, ')
+          ..write('autoUpdate: $autoUpdate, ')
+          ..write('updateIntervalMinutes: $updateIntervalMinutes, ')
+          ..write('recoverOnFailure: $recoverOnFailure, ')
           ..write('arguments: $arguments, ')
           ..write('resources: $resources, ')
           ..write('system: $system, ')
@@ -9347,6 +9521,9 @@ typedef $$MitmModulesTableCreateCompanionBuilder =
       Value<String?> url,
       Value<bool> enabled,
       Value<int?> order,
+      Value<bool?> autoUpdate,
+      Value<int?> updateIntervalMinutes,
+      Value<bool?> recoverOnFailure,
       Value<Map<String, String>> arguments,
       Value<Map<String, String>> resources,
       Value<String?> system,
@@ -9363,6 +9540,9 @@ typedef $$MitmModulesTableUpdateCompanionBuilder =
       Value<String?> url,
       Value<bool> enabled,
       Value<int?> order,
+      Value<bool?> autoUpdate,
+      Value<int?> updateIntervalMinutes,
+      Value<bool?> recoverOnFailure,
       Value<Map<String, String>> arguments,
       Value<Map<String, String>> resources,
       Value<String?> system,
@@ -9408,6 +9588,21 @@ class $$MitmModulesTableFilterComposer
 
   ColumnFilters<int> get order => $composableBuilder(
     column: $table.order,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get autoUpdate => $composableBuilder(
+    column: $table.autoUpdate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updateIntervalMinutes => $composableBuilder(
+    column: $table.updateIntervalMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get recoverOnFailure => $composableBuilder(
+    column: $table.recoverOnFailure,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9496,6 +9691,21 @@ class $$MitmModulesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get autoUpdate => $composableBuilder(
+    column: $table.autoUpdate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updateIntervalMinutes => $composableBuilder(
+    column: $table.updateIntervalMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get recoverOnFailure => $composableBuilder(
+    column: $table.recoverOnFailure,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get arguments => $composableBuilder(
     column: $table.arguments,
     builder: (column) => ColumnOrderings(column),
@@ -9561,6 +9771,21 @@ class $$MitmModulesTableAnnotationComposer
   GeneratedColumn<int> get order =>
       $composableBuilder(column: $table.order, builder: (column) => column);
 
+  GeneratedColumn<bool> get autoUpdate => $composableBuilder(
+    column: $table.autoUpdate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updateIntervalMinutes => $composableBuilder(
+    column: $table.updateIntervalMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get recoverOnFailure => $composableBuilder(
+    column: $table.recoverOnFailure,
+    builder: (column) => column,
+  );
+
   GeneratedColumnWithTypeConverter<Map<String, String>, String> get arguments =>
       $composableBuilder(column: $table.arguments, builder: (column) => column);
 
@@ -9624,6 +9849,9 @@ class $$MitmModulesTableTableManager
                 Value<String?> url = const Value.absent(),
                 Value<bool> enabled = const Value.absent(),
                 Value<int?> order = const Value.absent(),
+                Value<bool?> autoUpdate = const Value.absent(),
+                Value<int?> updateIntervalMinutes = const Value.absent(),
+                Value<bool?> recoverOnFailure = const Value.absent(),
                 Value<Map<String, String>> arguments = const Value.absent(),
                 Value<Map<String, String>> resources = const Value.absent(),
                 Value<String?> system = const Value.absent(),
@@ -9638,6 +9866,9 @@ class $$MitmModulesTableTableManager
                 url: url,
                 enabled: enabled,
                 order: order,
+                autoUpdate: autoUpdate,
+                updateIntervalMinutes: updateIntervalMinutes,
+                recoverOnFailure: recoverOnFailure,
                 arguments: arguments,
                 resources: resources,
                 system: system,
@@ -9654,6 +9885,9 @@ class $$MitmModulesTableTableManager
                 Value<String?> url = const Value.absent(),
                 Value<bool> enabled = const Value.absent(),
                 Value<int?> order = const Value.absent(),
+                Value<bool?> autoUpdate = const Value.absent(),
+                Value<int?> updateIntervalMinutes = const Value.absent(),
+                Value<bool?> recoverOnFailure = const Value.absent(),
                 Value<Map<String, String>> arguments = const Value.absent(),
                 Value<Map<String, String>> resources = const Value.absent(),
                 Value<String?> system = const Value.absent(),
@@ -9668,6 +9902,9 @@ class $$MitmModulesTableTableManager
                 url: url,
                 enabled: enabled,
                 order: order,
+                autoUpdate: autoUpdate,
+                updateIntervalMinutes: updateIntervalMinutes,
+                recoverOnFailure: recoverOnFailure,
                 arguments: arguments,
                 resources: resources,
                 system: system,
