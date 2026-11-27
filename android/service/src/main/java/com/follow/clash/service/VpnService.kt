@@ -3,6 +3,7 @@ package com.follow.clash.service
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
+import android.net.Network
 import android.net.ProxyInfo
 import android.os.Binder
 import android.os.Build
@@ -29,6 +30,13 @@ class VpnService : SystemVpnService(), ManagedService {
     private val binder = LocalBinder()
     private val tunLock = Any()
     private var tunRunning = false
+    private val underlyingNetworkListener: (Network?) -> Unit = { network ->
+        runCatching {
+            check(setUnderlyingNetworks(network?.let { arrayOf(it) } ?: emptyArray())) {
+                "Android rejected the underlying network"
+            }
+        }.onFailure { error -> GlobalState.log("Unable to set VPN underlying network: $error") }
+    }
 
     override fun onDestroy() {
         try {
@@ -152,6 +160,7 @@ class VpnService : SystemVpnService(), ManagedService {
         synchronized(tunLock) {
             tunRunning = true
             try {
+                NetworkObserver.setUnderlyingNetworkListener(underlyingNetworkListener)
                 // A Core that fails to take the descriptor leaves the system
                 // routes pointing at an interface nothing reads, and it no
                 // longer keeps its own sockets out of them: every connection
@@ -160,7 +169,9 @@ class VpnService : SystemVpnService(), ManagedService {
                 check(
                     Core.startTun(
                         fd = fd,
-                        protect = this::protect,
+                        protect = { socket ->
+                            NetworkObserver.protectSocket(socket, this::protect)
+                        },
                         resolveUid = this::resolveUid,
                         resolvePackage = this::resolvePackage,
                         stack = options.stack,
@@ -287,6 +298,7 @@ class VpnService : SystemVpnService(), ManagedService {
 
     private fun stopTunLocked() {
         if (tunRunning) {
+            NetworkObserver.clearUnderlyingNetworkListener(underlyingNetworkListener)
             Core.stopTun()
             tunRunning = false
         }

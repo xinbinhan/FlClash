@@ -10,6 +10,7 @@ import android.net.NetworkRequest
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.ParcelFileDescriptor
 import androidx.core.content.getSystemService
 import com.follow.clash.common.GlobalState
 import com.follow.clash.core.Core
@@ -20,7 +21,8 @@ import java.util.concurrent.ConcurrentHashMap
 
 private data class NetworkInfo(
     @Volatile var losingUntilMillis: Long = 0,
-    @Volatile var dnsList: List<InetAddress> = emptyList(),
+    @Volatile var capabilities: NetworkCapabilities? = null,
+    @Volatile var linkProperties: LinkProperties? = null,
 ) {
     val priorityPenalty: Int
         get() = if (losingUntilMillis > System.currentTimeMillis()) 10 else 0
@@ -39,6 +41,8 @@ object NetworkObserver {
     }
     private var currentDnsList = listOf<String>()
     private var currentNetwork: Network? = null
+    private var networkInitialized = false
+    private var underlyingNetworkListener: ((Network?) -> Unit)? = null
     private var started = false
 
     private val request = NetworkRequest.Builder().apply {
@@ -53,6 +57,11 @@ object NetworkObserver {
     private val callback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
             networkInfos[network] = NetworkInfo()
+            scheduleUpdateDns()
+        }
+
+        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+            networkInfos[network]?.capabilities = capabilities
             scheduleUpdateDns()
         }
 
@@ -75,7 +84,7 @@ object NetworkObserver {
         }
 
         override fun onLinkPropertiesChanged(network: Network, linkProperties: LinkProperties) {
-            networkInfos[network]?.dnsList = linkProperties.dnsServers
+            networkInfos[network]?.linkProperties = linkProperties
             scheduleUpdateDns()
         }
     }
@@ -97,8 +106,34 @@ object NetworkObserver {
             .onFailure { error -> GlobalState.log("Unable to observe networks: $error") }
     }
 
+    @Synchronized
+    fun setUnderlyingNetworkListener(listener: (Network?) -> Unit) {
+        underlyingNetworkListener = listener
+        listener(currentNetwork)
+    }
+
+    @Synchronized
+    fun clearUnderlyingNetworkListener(listener: (Network?) -> Unit) {
+        if (underlyingNetworkListener === listener) underlyingNetworkListener = null
+    }
+
+    @Synchronized
+    fun protectSocket(fd: Int, protect: (Int) -> Boolean): Boolean {
+        if (!protect(fd)) return false
+        val network = currentNetwork ?: return true
+        runCatching {
+            ParcelFileDescriptor.fromFd(fd).use { descriptor ->
+                network.bindSocket(descriptor.fileDescriptor)
+            }
+        }.onFailure { error ->
+            GlobalState.log("Unable to bind outbound socket to network $network: $error")
+        }
+        // Pre-VPN sockets may already be connected and cannot be rebound; protection still succeeded.
+        return true
+    }
+
     private fun networkPriority(entry: Map.Entry<Network, NetworkInfo>): Int {
-        val capabilities = connectivity?.getNetworkCapabilities(entry.key)
+        val capabilities = entry.value.capabilities
         return when {
             capabilities == null -> 100
             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> 90
@@ -118,10 +153,34 @@ object NetworkObserver {
 
     @Synchronized
     private fun updateDns() {
-        val preferred = networkInfos.entries.minByOrNull(::networkPriority)
-        val dnsList = preferred
-            ?.value
-            ?.dnsList
+        val network = selectUnderlyingNetwork(
+            networkInfos.entries.mapNotNull { entry ->
+                val capabilities = entry.value.capabilities ?: return@mapNotNull null
+                val properties = entry.value.linkProperties
+                val ready = properties?.interfaceName != null &&
+                    properties.linkAddresses.any { !it.address.isLinkLocalAddress && !it.address.isLoopbackAddress }
+                UnderlyingNetworkCandidate(
+                    network = entry.key,
+                    priority = networkPriority(entry),
+                    validated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED),
+                    ready = ready,
+                )
+            },
+            current = currentNetwork,
+        )
+        val networkChanged = currentNetwork != network
+        val resetNetwork = networkChanged && networkInitialized && network != null
+        if (networkChanged) {
+            val previous = currentNetwork
+            currentNetwork = network
+            if (network != null) networkInitialized = true
+            GlobalState.log("Underlying network changed: $previous -> $network")
+            underlyingNetworkListener?.invoke(network)
+        }
+        val dnsList = network
+            ?.let { networkInfos[it] }
+            ?.linkProperties
+            ?.dnsServers
             .orEmpty()
             .map { address -> address.asSocketAddressText(DNS_PORT) }
             .distinct()
@@ -129,13 +188,9 @@ object NetworkObserver {
             currentDnsList = dnsList
             Core.updateDNS(dnsList.joinToString(","))
         }
-        val network = preferred?.key ?: return
-        // Sockets protected onto the network we left stay bound to it; closing
-        // them makes apps reconnect now instead of after a TCP timeout.
-        if (currentNetwork != null && currentNetwork != network) {
+        if (resetNetwork) {
             Core.resetNetwork()
         }
-        currentNetwork = network
     }
 }
 
