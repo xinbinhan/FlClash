@@ -15,7 +15,85 @@ class MitmModulesAction extends _$MitmModulesAction {
   Future<void> _deleting = Future.value();
 
   @override
-  void build() {}
+  void build() {
+    if (!hostModulesOnly || safeModeBuild) return;
+    final timer = Timer.periodic(const Duration(minutes: 1), (_) {
+      unawaited(_refreshHosts());
+    });
+    ref.onDispose(timer.cancel);
+    ref.onDispose(_recovery.reset);
+    ref.listen(isStartProvider, (_, _) => _recovery.reset());
+    ref.listen(suspendProvider, (_, _) => _recovery.reset());
+    ref.listen(currentProfileIdProvider, (_, _) => _recovery.reset());
+    ref.listen(
+      appSettingProvider.select((s) => s.hostModuleRecovery),
+      (_, _) => _recovery.reset(),
+    );
+  }
+
+  final _recovery = HostModuleRecovery();
+  bool _refreshingHosts = false;
+
+  bool get _canRecover =>
+      ref.mounted &&
+      ref.read(appSettingProvider).hostModuleRecovery &&
+      ref.read(isStartProvider) &&
+      !ref.read(suspendProvider) &&
+      !ref.read(safeModeProvider) &&
+      ref.read(coreStatusProvider) == CoreStatus.connected;
+
+  Future<bool> _directNetworkReachable() async {
+    for (final url in const [
+      'https://connectivitycheck.platform.hicloud.com/generate_204',
+      'https://www.apple.com/library/test/success.html',
+    ]) {
+      if (!_canRecover) return false;
+      try {
+        final delay = await ref
+            .read(coreHandlerProvider)
+            .testDelay(
+              TestDelayParams(proxyName: 'DIRECT', testUrl: url, timeout: 6000),
+            );
+        if ((delay.value ?? -1) > 0) return true;
+      } catch (_) {}
+    }
+    return false;
+  }
+
+  Future<void> _refreshHosts() async {
+    if (_refreshingHosts) return;
+    _refreshingHosts = true;
+    try {
+      if (!ref.mounted) return;
+      await _recovery.check(
+        active: () =>
+            _canRecover &&
+            (ref.read(mitmModulesProvider).value ?? <MitmModule>[]).any(
+              (m) => m.enabled && m.isRemote,
+            ),
+        proxyReachable: () => request.checkHostModuleRoute(
+          ref.read(patchClashConfigProvider).testUrl,
+        ),
+        networkReachable: _directNetworkReachable,
+        refresh: () async {
+          await autoUpdate(recover: true);
+          if (_canRecover) {
+            await ref
+                .read(setupActionProvider.notifier)
+                .applyProfile(silence: true);
+          }
+        },
+      );
+      if (ref.mounted && !_recovery.hasFailures) await autoUpdate();
+    } catch (e) {
+      commonPrint.log(
+        'Host module refresh: ${compactError(e)}',
+        logLevel: LogLevel.warning,
+      );
+    } finally {
+      _refreshingHosts = false;
+    }
+  }
 
   Future<MitmModule> addFromUrl(String url) async {
     final response = await request.getTextResponseForUrl(url);
@@ -63,7 +141,13 @@ class MitmModulesAction extends _$MitmModulesAction {
     return _save(module, text, edited: true);
   }
 
-  Future<MitmModule> updateModule(MitmModule module) async {
+  Future<MitmModule> updateModule(MitmModule module) =>
+      _updateModule(module, direct: false);
+
+  Future<MitmModule> _updateModule(
+    MitmModule module, {
+    required bool direct,
+  }) async {
     final updatingKeys = ref.read(updatingKeysProvider.notifier);
     final operation = updatingKeys.start(module.updatingKey);
     try {
@@ -74,8 +158,22 @@ class MitmModulesAction extends _$MitmModulesAction {
           await File(await _pathOf(module)).readAsString(),
         );
       }
-      final response = await request.getTextResponseForUrl(url);
-      return await _save(module, response.data ?? '');
+      final String text;
+      if (direct) {
+        final target = downloadTarget(url);
+        text = await ref
+            .read(coreHandlerProvider)
+            .fetchHostModuleDirect(
+              target.uri.toString(),
+              target.headers.map(
+                (key, value) => MapEntry(key, value.toString()),
+              ),
+            );
+      } else {
+        text = (await request.getTextResponseForUrl(url)).data ?? '';
+      }
+      if (!ref.mounted) return module;
+      return await _save(module, text);
     } finally {
       updatingKeys.stop(module.updatingKey, operation);
     }
@@ -412,10 +510,8 @@ class MitmModulesAction extends _$MitmModulesAction {
     );
   }
 
-  /// Remote modules follow the resources' two settings. What a restore leaves
-  /// out, the content of remote modules and every downloaded resource, comes
-  /// back even with auto update off.
-  Future<void> autoUpdate() async {
+  /// Missing remote files are restored even with scheduled updates disabled.
+  Future<void> autoUpdate({bool recover = false}) async {
     final setting = ref.read(patchClashConfigProvider);
     final enabled = hostModulesOnly || (rsFeature && setting.mitm.enable);
     if (_autoUpdating || !ref.mounted || !enabled) {
@@ -423,9 +519,23 @@ class MitmModulesAction extends _$MitmModulesAction {
     }
     _autoUpdating = true;
     try {
-      final interval = Duration(hours: setting.geoUpdateInterval);
+      final appSetting = ref.read(appSettingProvider);
+      final interval = hostModulesOnly
+          ? Duration(
+              minutes: appSetting.hostModuleUpdateMinutes.clamp(1, 10080),
+            )
+          : Duration(hours: setting.geoUpdateInterval);
+      final autoUpdate = hostModulesOnly
+          ? appSetting.hostModuleAutoUpdate
+          : setting.geoAutoUpdate;
       final resourcesDir = await appPath.mitmResourcesDirPath;
       for (final module in await database.mitmModulesDao.query().get()) {
+        if (recover && (!_canRecover || !module.enabled || !module.isRemote)) {
+          continue;
+        }
+        if (ref.read(updatingKeysProvider).contains(module.updatingKey)) {
+          continue;
+        }
         final missing =
             !await File(await _pathOf(module)).exists() ||
             !(await Future.wait([
@@ -433,10 +543,14 @@ class MitmModulesAction extends _$MitmModulesAction {
                 File(join(resourcesDir, name)).exists(),
             ])).every((exists) => exists);
         final due =
-            setting.geoAutoUpdate &&
+            autoUpdate &&
             module.isRemote &&
-            module.lastUpdateTime.add(interval).isBeforeNow;
-        if (!due && !missing) {
+            hostModuleUpdateDue(
+              module.lastUpdateTime,
+              interval,
+              DateTime.now(),
+            );
+        if (!recover && !due && !missing) {
           continue;
         }
         if (!ref.mounted) {
@@ -446,7 +560,11 @@ class MitmModulesAction extends _$MitmModulesAction {
           continue;
         }
         try {
-          await updateModule(module);
+          if (recover) {
+            await _updateModule(module, direct: true);
+          } else {
+            await updateModule(module);
+          }
         } catch (e) {
           commonPrint.log(
             'auto update ${module.name}: ${compactError(e)}',

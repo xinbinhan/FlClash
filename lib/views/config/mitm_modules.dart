@@ -241,12 +241,13 @@ class MitmModulesView extends ConsumerWidget {
       ],
       body: NullStatusSwitcher(
         isLoading: state.isLoading && !state.hasValue,
-        isEmpty: modules.isEmpty,
+        isEmpty: !hostModulesOnly && modules.isEmpty,
         nullStatus: NullStatus(
           illustration: NullStatusIllustration.scripts,
           label: appLocalizations.nullTip(appLocalizations.mitmModule),
         ),
         child: PrismReorderableListView(
+          header: hostModulesOnly ? const HostModuleUpdateSettings() : null,
           padding: context.listInsets
               .page(top: 16, bottom: 16)
               .copyWith(
@@ -274,6 +275,49 @@ class MitmModulesView extends ConsumerWidget {
       ),
     );
   }
+}
+
+class HostModuleUpdateSettings extends ConsumerWidget {
+  const HostModuleUpdateSettings({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => generateSection(
+    items: [
+      ConfigToggleItem(
+        selector: appSettingProvider.select((s) => s.hostModuleAutoUpdate),
+        title: (l) => l.hostModuleAutoUpdate,
+        onChanged: (ref, value) => ref
+            .read(appSettingProvider.notifier)
+            .update((s) => s.copyWith(hostModuleAutoUpdate: value)),
+      ),
+      ConfigTextItem(
+        selector: appSettingProvider.select(
+          (s) => s.hostModuleUpdateMinutes.toString(),
+        ),
+        title: (l) => l.hostModuleUpdateInterval,
+        keyboardType: TextInputType.number,
+        validator: (value, l) {
+          final minutes = int.tryParse(value ?? '');
+          return minutes == null || minutes < 1 || minutes > 10080
+              ? l.hostModuleIntervalInvalid
+              : null;
+        },
+        onChanged: (ref, value) => ref
+            .read(appSettingProvider.notifier)
+            .update(
+              (s) => s.copyWith(hostModuleUpdateMinutes: int.parse(value)),
+            ),
+      ),
+      ConfigToggleItem(
+        selector: appSettingProvider.select((s) => s.hostModuleRecovery),
+        title: (l) => l.hostModuleRecovery,
+        subtitle: (l) => l.hostModuleRecoveryTip,
+        onChanged: (ref, value) => ref
+            .read(appSettingProvider.notifier)
+            .update((s) => s.copyWith(hostModuleRecovery: value)),
+      ),
+    ],
+  );
 }
 
 class _MitmModuleRow extends ConsumerWidget {

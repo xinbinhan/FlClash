@@ -1,5 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:fl_clash/common/app_localizations.dart';
+import 'package:fl_clash/common/constant.dart';
+import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/core/method.dart';
@@ -14,12 +16,27 @@ import 'package:riverpod/riverpod.dart';
 
 class _MockCoreHandlerInterface extends Mock implements CoreHandlerInterface {}
 
+class _ModuleUpdates extends MitmModulesAction {
+  _ModuleUpdates(this.updated);
+  final List<int> updated;
+
+  @override
+  void build() {}
+
+  @override
+  Future<MitmModule> updateModule(MitmModule module) async {
+    updated.add(module.id);
+    return module;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late db.Database testDatabase;
   late ProviderContainer container;
   late Map<String, int> requests;
+  late List<int> updatedModules;
 
   setUpAll(() => loadAppLocalizations(const Locale('en')));
 
@@ -27,6 +44,7 @@ void main() {
     testDatabase = db.Database(NativeDatabase.memory());
     db.database = testDatabase;
     requests = {};
+    updatedModules = [];
     final core = _MockCoreHandlerInterface();
     when(() => core.updateGeoData(any())).thenAnswer((invocation) async {
       final name = invocation.positionalArguments.single as String;
@@ -40,6 +58,9 @@ void main() {
     });
     container = ProviderContainer(
       overrides: [
+        mitmModulesActionProvider.overrideWith(
+          () => _ModuleUpdates(updatedModules),
+        ),
         coreHandlerProvider.overrideWithValue(CoreController.scoped(core)),
       ],
     );
@@ -65,5 +86,29 @@ void main() {
         for (final geoResource in GeoResource.values) geoResource.name: 1,
       });
     },
+  );
+  test(
+    'update all includes remote Hosts modules and excludes local files',
+    () async {
+      await testDatabase.mitmModulesDao.putAll([
+        MitmModule(
+          id: 101,
+          name: 'Remote Hosts',
+          url: 'https://example.com/hosts',
+          lastUpdateTime: DateTime(2026),
+        ).toCompanion(),
+        MitmModule(
+          id: 102,
+          name: 'Local Hosts',
+          lastUpdateTime: DateTime(2026),
+        ).toCompanion(),
+      ]);
+      final failures = await container
+          .read(resourcesActionProvider.notifier)
+          .updateAll();
+      expect(failures, isEmpty);
+      expect(updatedModules, [101]);
+    },
+    skip: !modulesAvailable,
   );
 }

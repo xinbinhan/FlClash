@@ -4285,4 +4285,25 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Условия по одному полю объединяются через «или», по разным полям — через «и».';
+
+  @override
+  String get hostModuleAutoUpdate => 'Автообновление модулей Hosts';
+
+  @override
+  String get hostModuleUpdateInterval => 'Интервал обновления модулей (минуты)';
+
+  @override
+  String get hostModuleIntervalInvalid => 'Введите целое число от 1 до 10080';
+
+  @override
+  String get hostModuleRecovery => 'Обновлять Hosts при сбое прокси';
+
+  @override
+  String get hostModuleRecoveryTip =>
+      'При повторных сбоях маршрута и доступном прямом соединении обновлять включённые модули каждую минуту до восстановления. В фоне проверки могут задерживаться.';
+
+  @override
+  String hostModuleEntries(int count) {
+    return 'Hosts: $count записей';
+  }
 }

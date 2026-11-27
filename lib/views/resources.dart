@@ -93,7 +93,7 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
     modules: [
       for (final module
           in ref.read(mitmModulesProvider).value ?? <MitmModule>[])
-        if (rsFeature && module.isRemote) module,
+        if (modulesAvailable && module.isRemote) module,
     ],
   );
 
@@ -255,7 +255,7 @@ class _ResourcesViewState extends ConsumerState<ResourcesView> {
                       key: ValueKey(script.id),
                     ),
                   ),
-                  if (rsFeature)
+                  if (modulesAvailable)
                     generateSliverSection(
                       title: appLocalizations.mitmModules,
                       items: modules,

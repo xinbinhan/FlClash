@@ -4036,4 +4036,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同一字段的条件满足其一即可，不同字段的都要满足。';
+
+  @override
+  String get hostModuleAutoUpdate => 'Hosts 模块自动更新';
+
+  @override
+  String get hostModuleUpdateInterval => '模块更新间隔（分钟）';
+
+  @override
+  String get hostModuleIntervalInvalid => '请输入 1 至 10080 之间的整数';
+
+  @override
+  String get hostModuleRecovery => '代理故障时更新 Hosts 模块';
+
+  @override
+  String get hostModuleRecoveryTip =>
+      '当前通路连续检测失败且可直连时，每分钟尝试更新已启用模块；恢复后回到正常间隔。后台休眠可能延迟检查。';
+
+  @override
+  String hostModuleEntries(int count) {
+    return 'Hosts：$count 条';
+  }
 }

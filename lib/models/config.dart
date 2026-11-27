@@ -269,6 +269,9 @@ abstract class AppSettingProps with _$AppSettingProps {
     @JsonKey(fromJson: dashboardWidgetsFromJson)
     List<DashboardWidget> dashboardWidgets,
     @Default(false) bool onlyStatisticsProxy,
+    @Default(true) bool hostModuleAutoUpdate,
+    @Default(1440) int hostModuleUpdateMinutes,
+    @Default(true) bool hostModuleRecovery,
     @Default(true) bool showNotificationStopAction,
     @Default(false) bool autoLaunch,
     @Default(false) bool silentLaunch,

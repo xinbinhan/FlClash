@@ -1235,5 +1235,11 @@
   "selectHttpRequestHint": "Aquí aparecerán su solicitud, su respuesta y sus tiempos",
   "httpConditionShows": "Solicitudes mostradas: {count}",
   "httpConditionValuesIn": "{field} en la lista",
-  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas."
+  "httpConditionTip": "Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.",
+  "hostModuleAutoUpdate": "Actualizar módulos Hosts automáticamente",
+  "hostModuleUpdateInterval": "Intervalo de módulos (minutos)",
+  "hostModuleIntervalInvalid": "Introduce un entero de 1 a 10080",
+  "hostModuleRecovery": "Actualizar Hosts si falla el proxy",
+  "hostModuleRecoveryTip": "Tras fallos consecutivos con conexión directa disponible, reintentar los módulos activos cada minuto hasta recuperar la conexión. En segundo plano puede haber demoras.",
+  "hostModuleEntries": "Hosts: {count} entradas"
 }

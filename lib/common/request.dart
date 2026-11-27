@@ -109,6 +109,35 @@ class Request {
     }
   }
 
+  Future<bool> checkHostModuleRoute(String url) async {
+    final client = Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 8),
+        receiveTimeout: const Duration(seconds: 8),
+      ),
+    );
+    client.httpClientAdapter = IOHttpClientAdapter(
+      createHttpClient: () {
+        return HttpClient()
+          ..badCertificateCallback = ((_, _, _) => false)
+          ..findProxy = _findProxy;
+      },
+    );
+    try {
+      final response = await client
+          .get<ResponseBody>(
+            url,
+            options: Options(responseType: ResponseType.stream),
+          )
+          .timeout(const Duration(seconds: 10));
+      return response.statusCode != null && response.statusCode! < 400;
+    } catch (_) {
+      return false;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
   /// Null when this build is current; throws when GitHub cannot be asked.
   Future<Map<String, dynamic>?> checkForUpdate(UpdateChannel channel) async {
     final release = await newestRelease(channel);
@@ -322,7 +351,6 @@ Uint8List decompressUnlabeled(Uint8List bytes) {
 }
 
 /// dart:io turns [Uri.userInfo] into Basic credentials still percent-encoded.
-@visibleForTesting
 ({Uri uri, Map<String, Object> headers}) downloadTarget(String url) {
   final uri = url.webUri ?? Uri.parse(url);
   if (uri.userInfo.isEmpty) {

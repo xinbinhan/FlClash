@@ -78,7 +78,7 @@ void main() {
     fail('timed out waiting for $finder');
   }
 
-  if (rsFeature) {
+  if (modulesAvailable) {
     testWidgets('only a subscribed module is listed among the resources', (
       tester,
     ) async {

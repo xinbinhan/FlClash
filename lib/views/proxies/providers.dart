@@ -10,6 +10,8 @@ import 'package:fl_clash/pages/editor.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/core.dart';
+import 'package:fl_clash/providers/database.dart';
+import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -37,6 +39,24 @@ class _ExternalProvidersSliverState
     final List<UpdatingMessage> messages = [];
     setState(() => _isUpdating = true);
     try {
+      if (hostModulesOnly) {
+        for (final module
+            in ref.read(mitmModulesProvider).value ?? <MitmModule>[]) {
+          if (!module.enabled || !module.isRemote) continue;
+          try {
+            await ref
+                .read(mitmModulesActionProvider.notifier)
+                .updateModule(module);
+          } catch (error) {
+            messages.add(
+              UpdatingMessage(
+                label: module.name,
+                message: userFacingErrorMessage(error, appLocalizations),
+              ),
+            );
+          }
+        }
+      }
       await Future.wait(
         widget.providers.map((provider) async {
           try {
@@ -64,6 +84,9 @@ class _ExternalProvidersSliverState
   Widget build(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     final providers = widget.providers;
+    final modules = hostModulesOnly
+        ? ref.watch(enabledMitmModulesProvider).value ?? []
+        : [];
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
@@ -80,10 +103,28 @@ class _ExternalProvidersSliverState
           ),
         ),
         SliverPrismList(
-          itemCount: providers.length,
+          itemCount: providers.length + modules.length,
           itemBuilder: (_, index) {
+            final position = ItemPosition.get(
+              index,
+              providers.length + modules.length,
+            );
+            if (index >= providers.length) {
+              final module = modules[index - providers.length];
+              return ItemPositionProvider(
+                position: position,
+                child: ListItem(
+                  leading: const GlyphIcon(AppGlyphs.puzzle),
+                  title: Text(module.name),
+                  subtitle: Text(
+                    appLocalizations.hostModuleEntries(
+                      module.content.network.hosts.length,
+                    ),
+                  ),
+                ),
+              );
+            }
             final provider = providers[index];
-            final position = ItemPosition.get(index, providers.length);
             return ItemPositionProvider(
               position: position,
               child: ProviderItem(

@@ -5,3 +5,6 @@ lib/common/mitm_module.dart apple.com # Surge's built-in SYSTEM rule set, which 
 lib/common/mitm_module.dart apple.cn # Surge's built-in SYSTEM rule set, which modules name.
 lib/common/mitm_module.dart push-apple.com.akadns.net # Surge's built-in SYSTEM rule set, which modules name.
 test/common/mitm_module_test.dart link.stash.ws # Stash install links come from this host.
+
+lib/providers/actions/mitm_modules.dart connectivitycheck.platform.hicloud.com # Direct network reachability check for Hosts recovery.
+lib/providers/actions/mitm_modules.dart www.apple.com # Fallback direct network reachability check for Hosts recovery.

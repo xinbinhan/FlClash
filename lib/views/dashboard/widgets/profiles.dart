@@ -4,6 +4,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
@@ -172,6 +173,8 @@ class ProfilesCard extends ConsumerWidget {
             DashboardCappedRow(spacing: _rowGap, start: nameRow, end: end)
           else
             nameRow,
+          if (hostModulesOnly && profile != null)
+            const HostModuleDashboardSummary(),
           if (profile != null && !compact)
             LayoutBuilder(
               builder: (context, constraints) {
@@ -443,4 +446,22 @@ class _WavyProgressPainter extends CustomPainter {
       oldDelegate.value != value ||
       oldDelegate.active != active ||
       oldDelegate.track != track;
+}
+
+class HostModuleDashboardSummary extends ConsumerWidget {
+  const HostModuleDashboardSummary({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final modules = ref.watch(enabledMitmModulesProvider);
+    final values = modules.value;
+    if (values == null || values.isEmpty) return const SizedBox.shrink();
+    final l = context.appLocalizations;
+    return Text(
+      '${l.providers} · ${values.map((m) => '${m.name}: ${l.hostModuleEntries(m.content.network.hosts.length)}').join(' · ')}',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: DashboardText.label(context),
+    );
+  }
 }

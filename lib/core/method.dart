@@ -34,6 +34,7 @@ enum CoreMethod {
   ruleList('rule.list'),
   ruleSetDump('ruleSet.dump'),
   ruleSetCompile('ruleSet.compile'),
+  hostModuleFetchDirect('hostModule.fetchDirect'),
   geoUpdate('geo.update'),
   trafficCurrent('traffic.current'),
   trafficTotal('traffic.total'),

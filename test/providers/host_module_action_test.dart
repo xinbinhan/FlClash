@@ -64,6 +64,7 @@ void _hostTests() {
     globalState.container = container;
     container.listen(mitmModulesProvider, (_, _) {});
     container.listen(patchClashConfigProvider, (_, _) {});
+    container.listen(appSettingProvider, (_, _) {});
     container.listen(enabledMitmModulesProvider, (_, _) {});
     await container.read(mitmModulesProvider.future);
   });
@@ -136,4 +137,53 @@ void _hostTests() {
     );
     expect(content!.network.hosts['node.example.com'], ['192.0.2.3']);
   });
+  test('module interval is independent of resource auto update', () async {
+    bodies = {'/entry.sgmodule': module('192.0.2.1')};
+    final added = await action().addFromUrl(urlOf('/entry.sgmodule'));
+    final last = DateTime.now().subtract(const Duration(minutes: 11));
+    action().putModule(added.copyWith(lastUpdateTime: last));
+    await stored();
+    container
+        .read(patchClashConfigProvider.notifier)
+        .update((s) => s.copyWith(geoAutoUpdate: false, geoUpdateInterval: 24));
+    container
+        .read(appSettingProvider.notifier)
+        .update((s) => s.copyWith(hostModuleUpdateMinutes: 10));
+    bodies['/entry.sgmodule'] = module('192.0.2.4');
+    await action().autoUpdate();
+    final updated = (await stored()).single;
+    expect(updated.lastUpdateTime.isAfter(last), true);
+    final content = await container.read(
+      mitmModuleContentProvider(updated.id).future,
+    );
+    expect(content!.network.hosts['node.example.com'], ['192.0.2.4']);
+  });
+
+  test(
+    'not due and disabled automatic updates preserve cached module',
+    () async {
+      bodies = {'/entry.sgmodule': module('192.0.2.1')};
+      final added = await action().addFromUrl(urlOf('/entry.sgmodule'));
+      bodies['/entry.sgmodule'] = module('192.0.2.5');
+      container
+          .read(appSettingProvider.notifier)
+          .update((s) => s.copyWith(hostModuleUpdateMinutes: 10));
+      await action().autoUpdate();
+      expect(
+        (await stored()).single.lastUpdateTime.millisecondsSinceEpoch ~/ 1000,
+        added.lastUpdateTime.millisecondsSinceEpoch ~/ 1000,
+      );
+      final old = DateTime.utc(2000);
+      action().putModule(added.copyWith(lastUpdateTime: old));
+      await stored();
+      container
+          .read(appSettingProvider.notifier)
+          .update((s) => s.copyWith(hostModuleAutoUpdate: false));
+      await action().autoUpdate();
+      expect(
+        (await stored()).single.lastUpdateTime.isAtSameMomentAs(old),
+        true,
+      );
+    },
+  );
 }

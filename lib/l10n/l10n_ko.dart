@@ -4161,4 +4161,25 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String get httpConditionTip =>
       '같은 필드의 조건은 하나만 맞으면 되고, 다른 필드의 조건은 모두 맞아야 합니다.';
+
+  @override
+  String get hostModuleAutoUpdate => 'Hosts 모듈 자동 업데이트';
+
+  @override
+  String get hostModuleUpdateInterval => '모듈 업데이트 간격(분)';
+
+  @override
+  String get hostModuleIntervalInvalid => '1~10080 사이의 정수를 입력하세요';
+
+  @override
+  String get hostModuleRecovery => '프록시 장애 시 Hosts 새로 고침';
+
+  @override
+  String get hostModuleRecoveryTip =>
+      '직접 연결은 가능하지만 경로 확인이 연속 실패하면 복구될 때까지 활성 모듈을 매분 업데이트합니다. 백그라운드에서는 지연될 수 있습니다.';
+
+  @override
+  String hostModuleEntries(int count) {
+    return 'Hosts: $count개 항목';
+  }
 }

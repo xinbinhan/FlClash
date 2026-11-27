@@ -7529,6 +7529,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Conditions on one field match any of them, on different fields all.'**
   String get httpConditionTip;
+
+  /// No description provided for @hostModuleAutoUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically update Hosts modules'**
+  String get hostModuleAutoUpdate;
+
+  /// No description provided for @hostModuleUpdateInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Module update interval (minutes)'**
+  String get hostModuleUpdateInterval;
+
+  /// No description provided for @hostModuleIntervalInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 1 to 10080'**
+  String get hostModuleIntervalInvalid;
+
+  /// No description provided for @hostModuleRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Hosts modules on proxy failure'**
+  String get hostModuleRecovery;
+
+  /// No description provided for @hostModuleRecoveryTip.
+  ///
+  /// In en, this message translates to:
+  /// **'After consecutive route failures with direct connectivity, retry enabled modules every minute until recovery. Background suspension may delay checks.'**
+  String get hostModuleRecoveryTip;
+
+  /// No description provided for @hostModuleEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosts: {count} entries'**
+  String hostModuleEntries(int count);
 }
 
 class _AppLocalizationsDelegate

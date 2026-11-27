@@ -4083,4 +4083,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get httpConditionTip => '同じフィールドの条件はいずれか一つ、異なるフィールドの条件はすべてに一致します。';
+
+  @override
+  String get hostModuleAutoUpdate => 'Hosts モジュールの自動更新';
+
+  @override
+  String get hostModuleUpdateInterval => 'モジュール更新間隔（分）';
+
+  @override
+  String get hostModuleIntervalInvalid => '1～10080 の整数を入力してください';
+
+  @override
+  String get hostModuleRecovery => 'プロキシ障害時に Hosts を更新';
+
+  @override
+  String get hostModuleRecoveryTip =>
+      '直接接続でき、経路の確認が連続で失敗した場合、有効なモジュールを復旧まで毎分更新します。バックグラウンドでは遅れる場合があります。';
+
+  @override
+  String hostModuleEntries(int count) {
+    return 'Hosts：$count 件';
+  }
 }

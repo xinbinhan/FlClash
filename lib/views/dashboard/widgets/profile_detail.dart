@@ -6,6 +6,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/providers/mitm.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/profiles/preview.dart';
@@ -163,6 +164,9 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
       return const SizedBox.shrink();
     }
     final providers = ref.watch(providersProvider);
+    final moduleCount = hostModulesOnly
+        ? ref.watch(enabledMitmModulesProvider).value?.length ?? 0
+        : 0;
     final isUpdating = ref.watch(isUpdatingProvider(profile.updatingKey));
     final scriptLabel = ref.watch(
       scriptsProvider.select(
@@ -202,7 +206,12 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
                   children: [
                     _StatsGrid(
                       stats: switch (configCounts) {
-                        final counts? => profileStatsOf(counts, providers),
+                        final counts? => (
+                          groups: profileStatsOf(counts, providers).groups,
+                          proxies: profileStatsOf(counts, providers).proxies,
+                          rules: counts.rules,
+                          providers: providers.length + moduleCount,
+                        ),
                         null => null,
                       },
                       failed: configCountsFailed,
@@ -236,7 +245,7 @@ class _ProfileDetailSheetState extends ConsumerState<ProfileDetailSheet>
                     ),
                   ],
                 ),
-                if (providers.isNotEmpty)
+                if (providers.isNotEmpty || moduleCount > 0)
                   ExternalProvidersSliver(providers: providers),
               ],
             ),

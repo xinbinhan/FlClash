@@ -4335,4 +4335,25 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get httpConditionTip =>
       'Las condiciones de un mismo campo se cumplen con una de ellas; las de campos distintos, todas.';
+
+  @override
+  String get hostModuleAutoUpdate => 'Actualizar módulos Hosts automáticamente';
+
+  @override
+  String get hostModuleUpdateInterval => 'Intervalo de módulos (minutos)';
+
+  @override
+  String get hostModuleIntervalInvalid => 'Introduce un entero de 1 a 10080';
+
+  @override
+  String get hostModuleRecovery => 'Actualizar Hosts si falla el proxy';
+
+  @override
+  String get hostModuleRecoveryTip =>
+      'Tras fallos consecutivos con conexión directa disponible, reintentar los módulos activos cada minuto hasta recuperar la conexión. En segundo plano puede haber demoras.';
+
+  @override
+  String hostModuleEntries(int count) {
+    return 'Hosts: $count entradas';
+  }
 }

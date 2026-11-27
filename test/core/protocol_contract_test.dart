@@ -117,6 +117,7 @@ class _RecordingCoreHandler extends CoreHandlerInterface {
       },
       CoreMethod.proxySelect => {'message': '', 'changed': true},
       CoreMethod.ruleSetCompile => {'behavior': 'ipcidr', 'format': 'text'},
+      CoreMethod.hostModuleFetchDirect => '[Host]\nentry.example = 192.0.2.1',
       CoreMethod.ruleSetDump => '/home/responses/2.yaml',
       CoreMethod.configDecrypt => 'mode: rule',
       CoreMethod.connectionCount => 3,
@@ -242,6 +243,22 @@ class _EmptyConfigCoreHandler extends _RecordingCoreHandler {
 }
 
 void main() {
+  test(
+    'Hosts direct fetch carries the URL and headers through the core protocol',
+    () async {
+      final handler = _RecordingCoreHandler();
+      final content = await handler.fetchHostModuleDirect(
+        'https://example.com/hosts',
+        {'Authorization': 'Bearer sample'},
+      );
+      expect(content, contains('192.0.2.1'));
+      expect(handler.calls[CoreMethod.hostModuleFetchDirect], {
+        'url': 'https://example.com/hosts',
+        'headers': {'Authorization': 'Bearer sample'},
+      });
+    },
+  );
+
   test('method call keeps structured arguments', () async {
     final fixture =
         json.decode(

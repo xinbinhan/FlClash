@@ -116,7 +116,9 @@ class ApplicationState extends ConsumerState<Application> {
     _autoUpdateProfilesTaskTimer = Timer(const Duration(minutes: 20), () async {
       await ref.read(profilesActionProvider.notifier).autoUpdateProfiles();
       await ref.read(resourcesActionProvider.notifier).autoUpdate();
-      await ref.read(mitmModulesActionProvider.notifier).autoUpdate();
+      if (!hostModulesOnly) {
+        await ref.read(mitmModulesActionProvider.notifier).autoUpdate();
+      }
       if (!mounted) {
         return;
       }

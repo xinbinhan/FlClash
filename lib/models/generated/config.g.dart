@@ -22,6 +22,10 @@ _AppSettingProps _$AppSettingPropsFromJson(
       ? defaultDashboardWidgets
       : dashboardWidgetsFromJson(json['dashboardWidgets'] as List?),
   onlyStatisticsProxy: json['onlyStatisticsProxy'] as bool? ?? false,
+  hostModuleAutoUpdate: json['hostModuleAutoUpdate'] as bool? ?? true,
+  hostModuleUpdateMinutes:
+      (json['hostModuleUpdateMinutes'] as num?)?.toInt() ?? 1440,
+  hostModuleRecovery: json['hostModuleRecovery'] as bool? ?? true,
   showNotificationStopAction:
       json['showNotificationStopAction'] as bool? ?? true,
   autoLaunch: json['autoLaunch'] as bool? ?? false,
@@ -99,6 +103,9 @@ Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
           .map((e) => _$DashboardWidgetEnumMap[e]!)
           .toList(),
       'onlyStatisticsProxy': instance.onlyStatisticsProxy,
+      'hostModuleAutoUpdate': instance.hostModuleAutoUpdate,
+      'hostModuleUpdateMinutes': instance.hostModuleUpdateMinutes,
+      'hostModuleRecovery': instance.hostModuleRecovery,
       'showNotificationStopAction': instance.showNotificationStopAction,
       'autoLaunch': instance.autoLaunch,
       'silentLaunch': instance.silentLaunch,

@@ -43,14 +43,15 @@ const (
 	shareLinkDecodeMethod CoreMethod = "shareLink.decode"
 	filterValidateMethod  CoreMethod = "filter.validate"
 
-	providerListMethod     CoreMethod = "provider.list"
-	providerGetMethod      CoreMethod = "provider.get"
-	providerUpdateMethod   CoreMethod = "provider.update"
-	providerSideLoadMethod CoreMethod = "provider.sideLoad"
-	ruleListMethod         CoreMethod = "rule.list"
-	ruleSetDumpMethod      CoreMethod = "ruleSet.dump"
-	ruleSetCompileMethod   CoreMethod = "ruleSet.compile"
-	geoUpdateMethod        CoreMethod = "geo.update"
+	providerListMethod          CoreMethod = "provider.list"
+	providerGetMethod           CoreMethod = "provider.get"
+	providerUpdateMethod        CoreMethod = "provider.update"
+	providerSideLoadMethod      CoreMethod = "provider.sideLoad"
+	ruleListMethod              CoreMethod = "rule.list"
+	ruleSetDumpMethod           CoreMethod = "ruleSet.dump"
+	ruleSetCompileMethod        CoreMethod = "ruleSet.compile"
+	hostModuleFetchDirectMethod CoreMethod = "hostModule.fetchDirect"
+	geoUpdateMethod             CoreMethod = "geo.update"
 
 	trafficCurrentMethod     CoreMethod = "traffic.current"
 	trafficTotalMethod       CoreMethod = "traffic.total"
@@ -310,4 +311,9 @@ type GeoUpdateStatus struct {
 	Updating bool   `json:"updating"`
 	Skipped  bool   `json:"skipped,omitempty"`
 	Error    string `json:"error,omitempty"`
+}
+
+type HostModuleFetchParams struct {
+	URL     string            `json:"url"`
+	Headers map[string]string `json:"headers"`
 }

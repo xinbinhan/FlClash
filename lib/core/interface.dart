@@ -287,6 +287,16 @@ abstract class CoreHandlerInterface {
     );
   }
 
+  Future<String> fetchHostModuleDirect(
+    String url,
+    Map<String, String> headers,
+  ) => _query(
+    CoreMethod.hostModuleFetchDirect,
+    (data) => data as String,
+    arguments: {'url': url, 'headers': headers},
+    timeout: const Duration(seconds: 25),
+  );
+
   Future<RuleSetInfo> compileRuleSet(String name, {String url = ''}) {
     return _query(CoreMethod.ruleSetCompile, (data) {
       final info = _json(data);
