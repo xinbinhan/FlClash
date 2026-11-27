@@ -1,4 +1,4 @@
-name: WireGuard Android test APK
+name: WireGuard Android stable APK
 
 on:
   push:
@@ -78,15 +78,15 @@ jobs:
             -Ptarget-platform=android-arm64 \
             -x :app:compileFlutterBuildDebug -x :app:copyFlutterAssetsDebug
 
-      - name: Build ARM64 test APK
+      - name: Build ARM64 stable APK
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
-        run: dart tool/package.dart android --arch arm64 --env dev
+        run: dart tool/package.dart android --arch arm64 --env stable
 
-      - name: Upload test APK
+      - name: Upload stable APK
         uses: actions/upload-artifact@v4
         with:
-          name: FlClash-WireGuard-test-arm64
+          name: FlClash-WireGuard-stable-arm64
           path: dist/*.apk
           if-no-files-found: error
 
