@@ -7,10 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('Host-only modules', () {
     for (final source in [
-      '[Host]\nmusic.163.com = music.163.com',
-      '[Host]\nMusic.163.COM = music.163.com.',
-      'hosts:\n  music.163.com:\n    - "music.163.com"',
-      'hosts:\n  music.163.com: music.163.com',
+      '[Host]\nmusic.example.com = music.example.com',
+      '[Host]\nMusic.EXAMPLE.COM = music.example.com.',
+      'hosts:\n  music.example.com:\n    - "music.example.com"',
+      'hosts:\n  music.example.com: music.example.com',
     ]) {
       test('filters self mappings from $source', () {
         expect(parseSupportedModule(source).network.hosts, isEmpty);
@@ -20,11 +20,11 @@ void main() {
     test('retains valid targets when a self mapping is removed', () {
       final module = parseSupportedModule('''
 [Host]
-music.163.com = music.163.com, 192.0.2.1
+music.example.com = music.example.com, 192.0.2.1
 alias.example.com = entry.example.com
 ''');
       expect(module.network.hosts, {
-        'music.163.com': ['192.0.2.1'],
+        'music.example.com': ['192.0.2.1'],
         'alias.example.com': ['entry.example.com'],
       });
     });
@@ -106,14 +106,14 @@ hostname = example.com
             mitmModules: [
               MitmModuleSource(
                 content:
-                    '[Host]\nnode.example.com = 192.0.2.1\nmusic.163.com = music.163.com\n[Rule]\nDOMAIN,other.example,REJECT',
+                    '[Host]\nnode.example.com = 192.0.2.1\nmusic.example.com = music.example.com\n[Rule]\nDOMAIN,other.example,REJECT',
               ),
             ],
           ),
         );
         final config = loadYaml(profile.yaml) as YamlMap;
         expect(config['hosts']['node.example.com'], ['192.0.2.1']);
-        expect(config['hosts'].containsKey('music.163.com'), isFalse);
+        expect(config['hosts'].containsKey('music.example.com'), isFalse);
         expect(config['dns']['use-hosts'], isTrue);
         expect(config['mitm']['enable'], isFalse);
         expect(
