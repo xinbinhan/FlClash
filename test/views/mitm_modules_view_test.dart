@@ -202,8 +202,9 @@ void main() {
     await tester.enterText(find.byType(EditableText), '10');
     Navigator.of(tester.element(find.byType(ModuleUpdatePolicyForm))).pop();
     await tester.pumpAndSettle();
+    final modules = await stored();
     expect(
-      (await stored()).firstWhere((m) => m.id == _remote.id).updateIntervalMinutes,
+      modules.firstWhere((m) => m.id == _remote.id).updateIntervalMinutes,
       isNull,
     );
     expect(find.byType(ModuleUpdatePolicyForm), findsNothing);
