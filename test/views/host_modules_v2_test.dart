@@ -27,9 +27,9 @@ void main() {
             child: Builder(
               builder: (context) => GestureDetector(
                 onTap: () async {
-                  saved = await showFormSheet<ModuleUpdatePolicyValues>(
-                    context: context,
-                    builder: (_) => const ModuleUpdatePolicyForm(
+                  saved = await BaseNavigator.push<ModuleUpdatePolicyValues>(
+                    context,
+                    const ModuleUpdatePolicyForm(
                       autoUpdate: true,
                       minutes: 1440,
                       recovery: true,

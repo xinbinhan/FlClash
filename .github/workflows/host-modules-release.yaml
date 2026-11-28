@@ -1,8 +1,8 @@
-name: Publish Modules 0.9.5-v3
+name: Publish Modules 0.9.5-v4
 
 on:
   push:
-    branches: [feat/module-update-policy-v3]
+    branches: [codex/module-host-filter-v4]
   workflow_dispatch:
 
 permissions:
@@ -117,24 +117,24 @@ jobs:
           with open('android/local.properties', 'a') as stream:
               for name, env in [('keyAlias', 'KEY_ALIAS'), ('storePassword', 'STORE_PASSWORD'), ('keyPassword', 'KEY_PASSWORD')]:
                   stream.write('\n' + name + '=' + escape(os.environ[env]))
-              stream.write('\nforkVersionName=0.9.5-v3\n')
+              stream.write('\nforkVersionName=0.9.5-v4\n')
           PY_SIGN
 
       - name: Build ARM64 release APK
         env:
           ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
         run: |
-          printf '%s\n' '{"APP_ENV":"stable","RELEASE_TAG":"v0.9.5-v3","HOST_MODULES_ONLY":true}' > env.json
+          printf '%s\n' '{"APP_ENV":"stable","RELEASE_TAG":"v0.9.5-v4","HOST_MODULES_ONLY":true}' > env.json
           flutter build apk --release --target-platform android-arm64 \
-            --dart-define-from-file=env.json --build-name 0.9.5 --build-number 2026112703
+            --dart-define-from-file=env.json --build-name 0.9.5 --build-number 2026112804
           mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-release.apk dist/FlClash-0.9.5-v3-android-arm64.apk
+          cp build/app/outputs/flutter-apk/app-release.apk dist/FlClash-0.9.5-v4-android-arm64.apk
           sha256sum dist/*.apk > dist/SHA256SUMS.txt
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
-          name: FlClash-0.9.5-v3-android-arm64
+          name: FlClash-0.9.5-v4-android-arm64
           path: dist/*.apk
           if-no-files-found: error
 
@@ -152,9 +152,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_COMMIT: ${{ github.sha }}
         run: |
-          gh release create v0.9.5-v3 \
+          gh release create v0.9.5-v4 \
             --target "$RELEASE_COMMIT" \
-            --title "FlClash 0.9.5-v3" \
+            --title "FlClash 0.9.5-v4" \
             --notes-file FORK_RELEASE_NOTES.md \
             --latest \
-            dist/FlClash-0.9.5-v3-android-arm64.apk dist/SHA256SUMS.txt
+            dist/FlClash-0.9.5-v4-android-arm64.apk dist/SHA256SUMS.txt

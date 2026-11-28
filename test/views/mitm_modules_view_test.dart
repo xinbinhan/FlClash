@@ -175,6 +175,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Update policy'));
     await tester.pumpAndSettle();
+    final policyContext = tester.element(find.byType(ModuleUpdatePolicyForm));
+    expect(ModalRoute.of(policyContext), isA<PageRoute<Object?>>());
     await tester.enterText(find.byType(EditableText), '10');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
@@ -187,6 +189,24 @@ void main() {
       modules.firstWhere((m) => m.id == _local.id).updateIntervalMinutes,
       isNull,
     );
+  });
+
+  testWidgets('leaving the module policy page discards unsaved values', (
+    tester,
+  ) async {
+    await pump(tester, const MitmModulesView());
+    await tester.longPress(find.text('Sample'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Update policy'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), '10');
+    Navigator.of(tester.element(find.byType(ModuleUpdatePolicyForm))).pop();
+    await tester.pumpAndSettle();
+    expect(
+      (await stored()).firstWhere((m) => m.id == _remote.id).updateIntervalMinutes,
+      isNull,
+    );
+    expect(find.byType(ModuleUpdatePolicyForm), findsNothing);
   });
 
   testWidgets('the list shows each module and turns one off', (tester) async {

@@ -289,9 +289,9 @@ Future<void> _editUpdatePolicy(
 ) async {
   final defaults = ref.read(appSettingProvider);
   final config = ref.read(patchClashConfigProvider);
-  final value = await showFormSheet<ModuleUpdatePolicyValues>(
-    context: context,
-    builder: (_) => ModuleUpdatePolicyForm(
+  final value = await BaseNavigator.push<ModuleUpdatePolicyValues>(
+    context,
+    ModuleUpdatePolicyForm(
       autoUpdate:
           module.autoUpdate ??
           (hostModulesOnly

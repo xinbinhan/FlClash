@@ -1842,10 +1842,17 @@ class _ModuleParser {
       _nameserverPolicy[host] = [server];
       return;
     }
+    final trailingDot = RegExp(r'\.+$');
+    final normalizedHost = host.toLowerCase().replaceAll(trailingDot, '');
     final targets = [
-      for (final item in value.split(','))
-        if (item.trim().isNotEmpty) item.trim(),
+      for (final target in value.split(',').map((item) => item.trim()))
+        if (target.isNotEmpty &&
+            target.toLowerCase().replaceAll(trailingDot, '') != normalizedHost)
+          target,
     ];
+    if (targets.isEmpty) {
+      return;
+    }
     if (!targets.every(
       (target) =>
           InternetAddress.tryParse(target) != null ||
