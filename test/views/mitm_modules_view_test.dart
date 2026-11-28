@@ -178,7 +178,7 @@ void main() {
     final policyContext = tester.element(find.byType(ModuleUpdatePolicyForm));
     expect(ModalRoute.of(policyContext), isA<PageRoute<Object?>>());
     await tester.enterText(find.byType(EditableText), '10');
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.byTooltip('Save'));
     await tester.pumpAndSettle();
     final modules = await stored();
     expect(
